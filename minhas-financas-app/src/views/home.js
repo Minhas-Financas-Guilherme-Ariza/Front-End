@@ -1,10 +1,33 @@
 import React from "react";
 
+import UsuarioService from "../app/services/usuarioService";
+
+import {withRouter} from 'react-router-dom'
+
+import LocalStorageService from '../app/services/localstorageService';
+
 class Home extends React.Component {
 
     state = {
         saldo: 0
 
+    }
+
+    constructor(){
+        super()
+        this.usuarioService = new UsuarioService();
+    }
+
+    componentDidMount(){
+        const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
+        const id = usuarioLogado.id
+        this.usuarioService
+            .obterSaldoPorUsuario(id)
+            .then( response => {
+                this.setState({ saldo: response.data})
+            }).catch(error => {
+                console.error(error.response)
+            });
     }
 
     render() {
@@ -34,4 +57,4 @@ class Home extends React.Component {
 
 }
 
-export default Home
+export default withRouter( Home )
