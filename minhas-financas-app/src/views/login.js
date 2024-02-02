@@ -8,12 +8,13 @@ import UsuarioService from '../app/services/usuarioService';
 
 import LocalStorageService from '../app/services/localstorageService';
 
+import { mensagemErro } from '../components/toastr'
+
 class Login extends React.Component{
 
     state = {
         email: '',
         senha: '',
-        mensagemErro: null
     }
 
     constructor(){
@@ -29,7 +30,7 @@ class Login extends React.Component{
             LocalStorageService.adicionarItem('_usuario_logado', response.data)
             this.props.history.push("/home")
        }).catch(erro => {
-            this.setState({mensagemErro: erro.response.data})
+            mensagemErro(erro.response.data)
        })
 
 

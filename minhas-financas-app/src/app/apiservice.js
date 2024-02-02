@@ -21,7 +21,7 @@ class ApiService{
     }
     delete(url){
         const requestUrl = `${this.apiurl}${url}`
-        httpClient.delete(requestUrl)
+        return httpClient.delete(requestUrl)
     }
     get(url){
         const requestUrl = `${this.apiurl}${url}`
