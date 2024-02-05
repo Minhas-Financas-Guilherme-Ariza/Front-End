@@ -12,12 +12,12 @@ class ApiService{
 
     post(url, objeto){
         const requestUrl = `${this.apiurl}${url}`
-        return httpClient.post(requestUrl, objeto)
+        return httpClient.post(requestUrl,objeto)
     }
 
     put(url, objeto){
         const requestUrl = `${this.apiurl}${url}`
-        return httpClient.put(requestUrl, objeto)
+        return httpClient.put(requestUrl,objeto)
     }
     delete(url){
         const requestUrl = `${this.apiurl}${url}`

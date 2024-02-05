@@ -6,22 +6,49 @@ import CadastroUsuario from"../views/cadastroUsuario"
 import ConsultaLancamentos from "../views/lancamentos/consulta-lancamentos";
 import CadastroLancamentos from "../views/lancamentos/cadastro-lancamentos";
 
-import { Route, Switch, HashRouter} from 'react-router-dom'
+import { Route, Switch, HashRouter, Redirect } from 'react-router-dom'
 
-function Rotas(){
+import { AuthConsumer } from '../main/provedorAutenticacao'
+
+
+function RotaAutenticada( { component: Component, isUsuarioAutenticado,...props } ){
+    return(
+        <Route exact {...props} render={ () => {
+            return (
+                <Route {...props} render={ (componentProps) => {
+                    if(isUsuarioAutenticado){
+                        return (
+                            <Component {...componentProps} />
+                        )
+                    }else{
+                        return(
+                            <Redirect to={ { pathname: '/login', state: { from: componentProps.location } } } />
+                        )
+                    }
+                }} />
+            )
+        }} />
+    )
+}
+
+function Rotas(props){
     return(
         <HashRouter>
-            <Switch>
+            <Switch> 
                 <Route path="/login" component={Login}/>
                 <Route path="/cadastro-usuarios" component={CadastroUsuario}/>
-                <Route path="/home" component={Home}/>
-                <Route path="/consulta-lancamentos" component={ConsultaLancamentos}/>
-                <Route path="/cadastro-lancamentos" component={CadastroLancamentos}/>
 
+                <RotaAutenticada isUsuarioAutenticado={props.isUsuarioAutenticado} path="/home" component={Home}/>
+                <RotaAutenticada isUsuarioAutenticado={props.isUsuarioAutenticado} path="/consulta-lancamentos" component={ConsultaLancamentos}/>
+                <RotaAutenticada isUsuarioAutenticado={props.isUsuarioAutenticado} path="/cadastro-lancamentos/:id?" component={CadastroLancamentos}/>
 
             </Switch>
         </HashRouter>
     )
 }
 
-export default Rotas
+export default () => (
+    <AuthConsumer>
+        { (context) => (<Rotas isUsuarioAutenticado={context.isAutenticado} />) }
+    </AuthConsumer>
+)

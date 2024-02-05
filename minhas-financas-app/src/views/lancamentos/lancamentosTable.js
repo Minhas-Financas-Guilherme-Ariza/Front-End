@@ -13,16 +13,35 @@ export default props => {
                 <td>{lancamento.status}</td>
                 <td>
 
-                    <button type="button" 
-                            className="btn btn-primary"
-                            onClick={ e => props.editAction(lancamento.id)}>
-                            Editar
+                    <button title="Efetivar"
+                            disabled={lancamento.status !== 'PENDENTE'}
+                            onClick={e => props.alterarStatus(lancamento, 'EFETIVADO')}
+                            className="btn btn-success"
+                            type="button">
+                            <i className="pi pi-check"></i>
+                    </button>
+                    <button title="Cancelar"
+                            disabled={lancamento.status !== 'PENDENTE'}
+                            onClick={e => props.alterarStatus(lancamento, 'CANCELADO')}
+                            className="btn btn-warning"
+                            type="button">
+                            <i className="pi pi-times"></i>
                     </button>
 
-                    
-                    <button type="button" className="btn btn-danger"
-                        onClick={ e => props.deleteAction(lancamento)}>
-                            Deletar
+                    <button title="Editar"
+                            type="button" 
+                            className="btn btn-primary"
+                            onClick={ e => props.editAction(lancamento.id)}>
+                            <i className="pi pi-pencil"></i>
+
+                    </button>
+
+                    <button title="Excluir"
+                            type="button"
+                            className="btn btn-danger"
+                            onClick={ e => props.deleteAction(lancamento)}>
+                            <i className="pi pi-trash"></i>
+
                     </button>
 
                 </td>

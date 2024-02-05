@@ -21,7 +21,10 @@ class CadastroLancamentos extends React.Component {
         mes: '',
         ano: '',
         tipo: '',
-        status: ''
+        status: '',
+        usuario: null,
+        atualizando: false,
+
 
     }
 
@@ -30,12 +33,22 @@ class CadastroLancamentos extends React.Component {
         this.service = new LancamentoService()
     }
 
+    componentDidMount(){
+        const params = this.props.match.params
+        if(params.id){
+            this.service
+                .obterPorId(params.id)
+                .then(response => {
+                    this.setState({...response.data, atualizando: true})
+                }).catch(error => {
+                    messages.mensagemErro(error.response.data)
+                })
+        }
+    }
+
     submit = () => {
-
         const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
-
         const { descricao, valor, mes, ano, tipo } = this.state
-
         const lancamento = {
             descricao,
             valor,
@@ -45,14 +58,55 @@ class CadastroLancamentos extends React.Component {
             usuario: usuarioLogado.id
         }
 
+            
+        try {
+            this.service.validar(lancamento)
+        }
+        catch (erro) {
+            const mensagens = erro.mensagens
+            mensagens.forEach(msg => messages.mensagemErro(msg))
+            return false
+        }
+
         this.service
             .salvar(lancamento)
-            .then(response => {
+            .then(() => {
+                this.props.history.push('/consulta-lancamentos')
                 messages.mensagemSucesso('Lançamento cadastrado com sucesso!')
             }).catch(error => {
                 messages.mensagemErro(error.response.data)
             })
         
+    }
+
+    atualizar = () => {
+
+        const { descricao, valor, mes, ano, tipo, id, usuario, status } = this.state
+
+        const lancamento = {
+            descricao,
+            valor,
+            mes,
+            ano,
+            tipo,
+            id,
+            usuario,
+            status
+           
+        }
+
+        console.log(lancamento)
+
+        this.service
+            .atualizar(lancamento)
+            .then(() => {
+                this.props.history.push('/consulta-lancamentos')
+                messages.mensagemSucesso('Lançamento cadastrado com sucesso!')
+            }).catch(error => {
+                messages.mensagemErro(error.response.data)
+            })
+        
+
     }
 
     handleChange = (event) => {
@@ -70,7 +124,7 @@ class CadastroLancamentos extends React.Component {
         const meses = this.service.obterListaMeses()
 
         return (
-            <Card title="Cadastro de Lançamento">
+            <Card title={this.state.atualizando ? 'Atualização de Lançamento' : 'Cadastro de Lançamento'}>
                 <div className="row">
                     <div className="col-md-12">
                         <FormGroup id="inputDescricao" label="Descrição: *">
@@ -132,6 +186,7 @@ class CadastroLancamentos extends React.Component {
                     <div className="col-md-4">
                         <FormGroup id="inputStatus" label="Status: *">
                             <input
+                                id="inputStatus"
                                 type="text"
                                 className="form-control"
                                 disabled 
@@ -142,8 +197,14 @@ class CadastroLancamentos extends React.Component {
                     </div>
 
                     <div className="container">
-                        <button onClick={this.submit} className="btn btn-success">Salvar</button>
-                        <button className="btn btn-danger">Cancelar</button>
+
+                        {this.state.atualizando ?(
+                            <button onClick={this.atualizar} className="btn btn-success"> <i className="pi pi-refresh"></i> Atualizar</button>
+                        ) : (
+                            <button onClick={this.submit} className="btn btn-success"> <i className="pi pi-save"></i> Salvar</button>
+                        )}
+
+                        <button onClick={ e => this.props.history.push('/consulta-lancamentos')} className="btn btn-danger"> <i className="pi pi-times"></i> Cancelar</button>
                     </div>
 
 

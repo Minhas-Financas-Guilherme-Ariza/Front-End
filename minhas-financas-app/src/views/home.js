@@ -4,7 +4,7 @@ import UsuarioService from "../app/services/usuarioService";
 
 import {withRouter} from 'react-router-dom'
 
-import LocalStorageService from '../app/services/localstorageService';
+import { AuthContext } from "../main/provedorAutenticacao";
 
 class Home extends React.Component {
 
@@ -19,7 +19,7 @@ class Home extends React.Component {
     }
 
     componentDidMount(){
-        const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
+        const usuarioLogado = this.context.usuarioAutenticado
         const id = usuarioLogado.id
         this.usuarioService
             .obterSaldoPorUsuario(id)
@@ -42,19 +42,22 @@ class Home extends React.Component {
                         <a 
                         className="btn btn-primary btn-lg" 
                         href="#/cadastro-usuarios" 
-                        role="button"><i className="fa fa-users"></i>  
+                        role="button"><i className="pi pi-users"></i>  
                         Cadastrar Usuário
                         </a>
                         <a 
                         className="btn btn-danger btn-lg" 
-                        href="#/" 
-                        role="button"><i className="fa fa-users"></i>  
-                        Cadastrar Lançamento</a>
+                        href="#/cadastro-lancamentos" 
+                        role="button"><i className="pi pi-money-bill"></i>  
+                        Cadastrar Lançamento
+                        </a>
                     </p>
             </div>
         )
     }
 
 }
+
+Home.contextType = AuthContext
 
 export default withRouter( Home )
