@@ -95,8 +95,6 @@ class CadastroLancamentos extends React.Component {
            
         }
 
-        console.log(lancamento)
-
         this.service
             .atualizar(lancamento)
             .then(() => {
