@@ -20,9 +20,8 @@ class Home extends React.Component {
 
     componentDidMount(){
         const usuarioLogado = this.context.usuarioAutenticado
-        const id = usuarioLogado.id
         this.usuarioService
-            .obterSaldoPorUsuario(id)
+            .obterSaldoPorUsuario(usuarioLogado.id)
             .then( response => {
                 this.setState({ saldo: response.data})
             }).catch(error => {
