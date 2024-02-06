@@ -121,14 +121,14 @@ class ConsultaLancamentos extends React.Component {
 
         const footerContent = (
             <div>
-                <Button label="Cancela" icon="pi pi-times" onClick={ this.cancelarDelecao} className="p-button-text" />
-                <Button label="Confirma" icon="pi pi-check" onClick={  this.deletar} autoFocus />
+                <Button label="Cancelar" icon="pi pi-times" onClick={ this.cancelarDelecao} className="p-button-text" />
+                <Button label="Confirmar" icon="pi pi-check" onClick={  this.deletar} autoFocus />
             </div>
         );
 
 
         return (
-            <Card title='Consulta Lancamentos'>
+            <Card title='Consulta Lançamentos'>
                 <div className="row">
                     <div className="col-md-6">
                         <div className="bs-component">
@@ -141,7 +141,7 @@ class ConsultaLancamentos extends React.Component {
                                     placeholder="Digite o Ano " />
 
                             </FormGroup>
-                            <FormGroup htmlFor="inputMes" label="Mes: ">
+                            <FormGroup htmlFor="inputMes" label="Mês: ">
                                 <SelectMenu id="inputMes"
                                     value={this.state.mes}
                                     onChange={e => this.setState({ mes: e.target.value })}
@@ -181,13 +181,13 @@ class ConsultaLancamentos extends React.Component {
                         </div>
                     </div>
                     <Dialog 
-                        header="Confirmacao"
+                        header="Confirmação"
                         visible={this.state.showConfirmDialog} 
                         style={{ width: '50vw' }} 
                         footer={footerContent}
                         onHide={() => this.setState({showConfirmDialog: false})}>
                         <p className="m-0">
-                            Confirma a exclusão deste lançamento?
+                            Deseja confirmar a exclusão deste lançamento?
                         </p>
                     </Dialog>
                 </div>
