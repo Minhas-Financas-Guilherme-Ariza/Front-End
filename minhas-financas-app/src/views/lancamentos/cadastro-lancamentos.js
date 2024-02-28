@@ -193,6 +193,17 @@ class CadastroLancamentos extends React.Component {
                                 onChange={this.handleChange}/>
                         </FormGroup>
                     </div>
+                    <div className="col-md-12">
+                        <FormGroup id="inputCategoria" label="Categoria: *">
+                        <SelectMenu
+                                id="inputCategoria"
+                                lista={tipos}
+                                className="form-control"
+                                name="categoria"
+                                value={this.state.categoria}
+                                onChange={this.handleChange} />
+                        </FormGroup>
+                    </div>
 
                     <div className="container">
 

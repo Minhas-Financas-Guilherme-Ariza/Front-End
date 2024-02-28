@@ -1,4 +1,5 @@
 import React from "react";
+
 import { withRouter } from "react-router-dom"
 
 import Card from "../../components/card";
@@ -10,12 +11,19 @@ import LancamentosTable from "./lancamentosTable";
 
 import LancamentoService from "../../app/services/lancamentoService";
 
+import CategoriaService from "../../app/services/categoriaService";
+
 import LocalStorageService from "../../app/services/localstorageService";
 import * as messages from "../../components/toastr"
 
 import { Dialog } from 'primereact/dialog'
 
 import { Button } from 'primereact/button'
+
+import download from '../../svgs/Download.svg'
+import map from '../../svgs/Map.svg'
+import plusCircle from '../../svgs/Plus circle.svg'
+
 
 class ConsultaLancamentos extends React.Component {
 
@@ -24,15 +32,34 @@ class ConsultaLancamentos extends React.Component {
         mes: '',
         tipo: '',
         descricao: '',
+        status: '',
+        id_categoria: '',
+        latitude: '',
+        longitude: '',
         showConfirmDialog: false,
         lancamentoDeletar: {},
-        lancamentos: []
+        lancamentos: [],
+        categorias: []
+
     }
 
     constructor() {
         super();
         this.service = new LancamentoService();
+        this.serviceCategoria = new CategoriaService();
     }
+
+    componentDidMount(){
+        this.serviceCategoria
+            .obterTodasCategorias()
+            .then(response => {
+                this.setState({categorias:response.data})
+                debugger
+            }).catch(error => {
+                messages.mensagemErro(error.response.data)
+            })
+    }
+    
 
     buscar = () => {
 
@@ -49,6 +76,10 @@ class ConsultaLancamentos extends React.Component {
             mes: this.state.mes,
             tipo: this.state.tipo,
             descricao: this.state.descricao,
+            status: this.state.status,
+            id_categoria: this.state.id_categoria,
+            latitude: this.state.latitude,
+            longitude: this.state.longitude,
             usuario: usuarioLogado.id
         }
 
@@ -56,7 +87,7 @@ class ConsultaLancamentos extends React.Component {
             .consultar(lancamentoFiltro)
             .then(resposta => {
                 const lista = resposta.data
-                if(lista.length < 1) {
+                if (lista.length < 1) {
                     messages.mensagemAlert("Nenhum resultado encontrado")
                 }
                 this.setState({ lancamentos: lista })
@@ -71,11 +102,11 @@ class ConsultaLancamentos extends React.Component {
     }
 
     abrirConfirmacao = (lancamento) => {
-        this.setState({ showConfirmDialog: true, lancamentoDeletar: lancamento})
+        this.setState({ showConfirmDialog: true, lancamentoDeletar: lancamento })
     }
 
     cancelarDelecao = () => {
-        this.setState({ showConfirmDialog: false, lancamentoDeletar: {}})
+        this.setState({ showConfirmDialog: false, lancamentoDeletar: {} })
     }
 
     deletar = () => {
@@ -85,14 +116,14 @@ class ConsultaLancamentos extends React.Component {
                 const lancamentos = this.state.lancamentos
                 const index = lancamentos.indexOf(this.state.lancamentoDeletar)
                 lancamentos.splice(index, 1)
-                this.setState({lancamentos: lancamentos, showConfirmDialog: false})
+                this.setState({ lancamentos: lancamentos, showConfirmDialog: false })
                 messages.mensagemSucesso('Lançamento deletado com sucesso!')
             }).catch(error => {
                 messages.mensagemErro('Ocorreu um erro ao tentar deletar o Lançamento.')
             })
     }
 
-    preparaFormularioCadastro = () =>{
+    preparaFormularioCadastro = () => {
         this.props.history.push('/cadastro-lancamentos')
     }
 
@@ -103,10 +134,10 @@ class ConsultaLancamentos extends React.Component {
                 const lancamentos = this.state.lancamentos
 
                 const index = lancamentos.indexOf(lancamento)
-                if(!index !== -1){
+                if (!index !== -1) {
                     lancamento['status'] = status
                     lancamentos[index] = lancamento
-                    this.setState({lancamentos})
+                    this.setState({ lancamentos })
                 }
                 messages.mensagemSucesso("Status atualizado com sucesso!")
             })
@@ -118,17 +149,25 @@ class ConsultaLancamentos extends React.Component {
 
         const tipos = this.service.obterListaTipos()
 
+        const categorias = this.serviceCategoria.obterTodasCategorias()
+
+        let teste = []
+        teste.push({value: "Selecione...", label: "Selecione..."})
+        this.state.categorias.map((categorias) => { teste.push({ value: categorias.descricao, label: categorias.descricao})
+
+        })
+
 
         const footerContent = (
             <div>
-                <Button label="Cancelar" icon="pi pi-times" onClick={ this.cancelarDelecao} className="p-button-text" />
-                <Button label="Confirmar" icon="pi pi-check" onClick={  this.deletar} autoFocus />
+                <Button label="Cancelar" icon="pi pi-times" onClick={this.cancelarDelecao} className="p-button-text" />
+                <Button label="Confirmar" icon="pi pi-check" onClick={this.deletar} autoFocus />
             </div>
         );
 
 
         return (
-            <Card title='Consulta Lançamentos'>
+            <Card title='Gerenciar Lançamentos'>
                 <div className="row">
                     <div className="col-md-6">
                         <div className="bs-component">
@@ -164,28 +203,66 @@ class ConsultaLancamentos extends React.Component {
                                     className="form-control"
                                     lista={tipos} />
                             </FormGroup>
+                            <FormGroup htmlFor="inputCategoria" label="Categoria: ">
+                                <SelectMenu id="inputCategoria"
+                                    value={this.state.categoria}
+                                    onChange={e => this.setState({ tipo: e.target.value })}
+                                    className="form-control"
+                                    lista={teste} />
+                            </FormGroup> 
 
                             <button onClick={this.buscar} type="button" className="btn btn-success"> <i className="pi pi-search"></i> Buscar</button>
                             <button onClick={this.preparaFormularioCadastro} type="button" className="btn btn-danger"> <i className="pi pi-plus"></i> Cadastrar</button>
+                            <button type="button" className="btn btn-info"> <i className="pi pi-plus"></i> Exportar Dados</button>
+
                         </div>
                     </div>
+                    <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: '50%', height:'100%',margin:'0px', gap: '18px'}}>
+                        
+                        <h2 style={{ margin:'0px'}}>Outras opções</h2>
+                        <hr style={{width: '100%', margin:'0px'}}/>
+                    
+                        <button style={{ margin:'0px'}} className="btn border border-secondary d-flex align-items-center justify-content-center mx-auto">
+                            <img src={plusCircle} alt="Ícone Plus Circle" className="mr-2" />
+                            <div>Cadastrar nova categoria</div>
+                        </button>
+                        <hr style={{width: '100%', margin:'0px'}}/>
+
+                    
+
+                        <button style={{ margin:'0px'}} className="btn border border-secondary d-flex align-items-center justify-content-center mx-auto">
+                            <img src={download} alt="Ícone Download" className="mr-2" />
+                            <div>Realizar upload de arquivo</div>
+                        </button>
+                        <hr style={{width: '100%', margin:'0px'}}/>
+
+
+                    
+                        <button style={{ margin:'0px'}} className="btn border border-secondary d-flex align-items-center justify-content-center mx-auto">
+                            <img src={map} alt="Ícone Map" className="mr-2" />
+                            <div>Visualizar lançamentos no mapa</div>
+                        </button>
+                        <hr style={{width: '100%', margin:'0px'}}/>
+
+                    </div>
+
                 </div>
                 <div className="row">
                     <div className="col-md-12">
                         <div className="bs-component">
                             <LancamentosTable lancamentos={this.state.lancamentos}
                                 deleteAction={this.abrirConfirmacao}
-                                editAction={this.editar} 
+                                editAction={this.editar}
                                 alterarStatus={this.alterarStatus} />
 
                         </div>
                     </div>
-                    <Dialog 
+                    <Dialog
                         header="Confirmação"
-                        visible={this.state.showConfirmDialog} 
-                        style={{ width: '50vw' }} 
+                        visible={this.state.showConfirmDialog}
+                        style={{ width: '50vw' }}
                         footer={footerContent}
-                        onHide={() => this.setState({showConfirmDialog: false})}>
+                        onHide={() => this.setState({ showConfirmDialog: false })}>
                         <p className="m-0">
                             Deseja confirmar a exclusão deste lançamento?
                         </p>

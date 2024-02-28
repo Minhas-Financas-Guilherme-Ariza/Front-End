@@ -36,6 +36,7 @@ export default class LancamentoService extends ApiService{
 
         ]
     }
+    
 
     obterPorId(id){
         return this.get(`/${id}`)
