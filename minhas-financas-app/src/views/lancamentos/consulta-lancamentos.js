@@ -21,8 +21,14 @@ import { Dialog } from 'primereact/dialog'
 import { Button } from 'primereact/button'
 
 import download from '../../svgs/Download.svg'
+
+
 import map from '../../svgs/Map.svg'
 import plusCircle from '../../svgs/Plus circle.svg'
+import selectFile from '../../svgs/SelectFile.svg'
+import xCancelar from '../../svgs/X.svg'
+import upload from '../../svgs/Upload.svg'
+
 
 
 class ConsultaLancamentos extends React.Component {
@@ -37,6 +43,8 @@ class ConsultaLancamentos extends React.Component {
         latitude: '',
         longitude: '',
         showConfirmDialog: false,
+        showUploadDialog: false,
+        showCadastrarCategoriaDialog: false,
         lancamentoDeletar: {},
         lancamentos: [],
         categorias: []
@@ -49,17 +57,16 @@ class ConsultaLancamentos extends React.Component {
         this.serviceCategoria = new CategoriaService();
     }
 
-    componentDidMount(){
+    componentDidMount() {
         this.serviceCategoria
             .obterTodasCategorias()
             .then(response => {
-                this.setState({categorias:response.data})
-                debugger
+                this.setState({ categorias: response.data })
             }).catch(error => {
                 messages.mensagemErro(error.response.data)
             })
     }
-    
+
 
     buscar = () => {
 
@@ -109,6 +116,22 @@ class ConsultaLancamentos extends React.Component {
         this.setState({ showConfirmDialog: false, lancamentoDeletar: {} })
     }
 
+    abrirUpload = () => {
+        this.setState({ showUploadDialog: true })
+    }
+
+    fecharUpload = () => {
+        this.setState({ showUploadDialog: false })
+    }
+
+    abrirCadastrarCategoria = () => {
+        this.setState({ showCadastrarCategoriaDialog: true })
+    }
+
+    fecharCadastrarCategoria = () => {
+        this.setState({ showCadastrarCategoriaDialog: false })
+    }
+
     deletar = () => {
         this.service
             .deletar(this.state.lancamentoDeletar.id)
@@ -149,26 +172,29 @@ class ConsultaLancamentos extends React.Component {
 
         const tipos = this.service.obterListaTipos()
 
-        const categorias = this.serviceCategoria.obterTodasCategorias()
 
-        let teste = []
-        teste.push({value: "Selecione...", label: "Selecione..."})
-        this.state.categorias.map((categorias) => { teste.push({ value: categorias.descricao, label: categorias.descricao})
+        let categoriasLista = []
+        categoriasLista.push({ value: null, label: "Selecione..." })
+        this.state.categorias.map((categorias) => {
+            categoriasLista.push({ value: categorias.descricao, label: categorias.descricao })
 
         })
 
 
-        const footerContent = (
-            <div>
-                <Button label="Cancelar" icon="pi pi-times" onClick={this.cancelarDelecao} className="p-button-text" />
-                <Button label="Confirmar" icon="pi pi-check" onClick={this.deletar} autoFocus />
-            </div>
+        const footerDeletar = (
+            <button className="btn btn-success" label="Confirmar" onClick={this.deletar} autoFocus >Deletar</button>
         );
+
+        const footerSimOuNao = (
+            <div className="modal-footer">
+                <Button label="Sim" icon={xCancelar} onClick={this.cancelarDelecao} />
+            </div>
+        )
 
 
         return (
             <Card title='Gerenciar Lançamentos'>
-                <div className="row">
+                <div className="row mb-3">
                     <div className="col-md-6">
                         <div className="bs-component">
                             <FormGroup htmlFor="inputAno" label="Ano: *">
@@ -206,10 +232,11 @@ class ConsultaLancamentos extends React.Component {
                             <FormGroup htmlFor="inputCategoria" label="Categoria: ">
                                 <SelectMenu id="inputCategoria"
                                     value={this.state.categoria}
-                                    onChange={e => this.setState({ tipo: e.target.value })}
+                                    onChange={e => this.setState({ categoria: e.target.value })}
                                     className="form-control"
-                                    lista={teste} />
-                            </FormGroup> 
+                                    lista={categoriasLista} />
+                            </FormGroup>
+
 
                             <button onClick={this.buscar} type="button" className="btn btn-success"> <i className="pi pi-search"></i> Buscar</button>
                             <button onClick={this.preparaFormularioCadastro} type="button" className="btn btn-danger"> <i className="pi pi-plus"></i> Cadastrar</button>
@@ -217,32 +244,58 @@ class ConsultaLancamentos extends React.Component {
 
                         </div>
                     </div>
-                    <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: '50%', height:'100%',margin:'0px', gap: '18px'}}>
-                        
-                        <h2 style={{ margin:'0px'}}>Outras opções</h2>
-                        <hr style={{width: '100%', margin:'0px'}}/>
-                    
-                        <button style={{ margin:'0px'}} className="btn border border-secondary d-flex align-items-center justify-content-center mx-auto">
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: '50%', height: '100%', margin: '0px', gap: '18px' }}>
+
+                        <h2 style={{ margin: '0px' }}>Outras opções</h2>
+                        <hr style={{ width: '100%', margin: '0px' }} />
+
+                        <button onClick={this.abrirCadastrarCategoria} style={{ margin: '0px' }} className="btn border border-secondary d-flex align-items-center justify-content-center mx-auto">
                             <img src={plusCircle} alt="Ícone Plus Circle" className="mr-2" />
                             <div>Cadastrar nova categoria</div>
                         </button>
-                        <hr style={{width: '100%', margin:'0px'}}/>
+                        <hr style={{ width: '100%', margin: '0px' }} />
+                        <Dialog header="Cadastrar Categoria" visible={this.state.showCadastrarCategoriaDialog} style={{ width: '50vw' }} onHide={() => this.setState({ showCadastrarCategoriaDialog: false })} footer={footerSimOuNao}>
+                            <p className="m-0">
+                                Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+                                Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+                                consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+                                Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+                            </p>
+                        </Dialog>
 
-                    
 
-                        <button style={{ margin:'0px'}} className="btn border border-secondary d-flex align-items-center justify-content-center mx-auto">
+                        <button onClick={this.abrirUpload} style={{ margin: '0px' }} className="btn border border-secondary d-flex align-items-center justify-content-center mx-auto">
                             <img src={download} alt="Ícone Download" className="mr-2" />
                             <div>Realizar upload de arquivo</div>
                         </button>
-                        <hr style={{width: '100%', margin:'0px'}}/>
+                        <hr style={{ width: '100%', margin: '0' }} />
+                        <Dialog
+                            header="Upload - Arquivo CSV"
+                            visible={this.state.showUploadDialog}
+                            style={{ width: '50vw', backgroundColor: 'grey' }}
+                            onHide={() => this.setState({ showUploadDialog: false })}>
+                            <div className="card">
+                                <div className="card-header">
+                                    <button style={{ backgroundColor: '#007BFF' }} className="btn text-white d-inline-flex align-items-center">
+                                        <img src={selectFile}></img>
+                                        Selecione o arquivo
+                                    </button>
+                                    <button style={{ backgroundColor: '#17A2B8' }} className="btn text-white d-inline-flex align-items-center">
+                                        <img src={upload}></img>
+                                        Upload
+                                    </button>
+                                    <button style={{ backgroundColor: '#DC3545' }} className="btn text-white d-inline-flex align-items-center">
+                                        <img src={xCancelar}></img>
+                                        Cancelar
+                                    </button>
+                                </div>
+                                <div className="card-body">
+                                    <h5>Arraste e solte o arquivo aqui para fazer o upload!</h5>
+                                </div>
+                            </div>
 
+                        </Dialog>
 
-                    
-                        <button style={{ margin:'0px'}} className="btn border border-secondary d-flex align-items-center justify-content-center mx-auto">
-                            <img src={map} alt="Ícone Map" className="mr-2" />
-                            <div>Visualizar lançamentos no mapa</div>
-                        </button>
-                        <hr style={{width: '100%', margin:'0px'}}/>
 
                     </div>
 
@@ -261,7 +314,7 @@ class ConsultaLancamentos extends React.Component {
                         header="Confirmação"
                         visible={this.state.showConfirmDialog}
                         style={{ width: '50vw' }}
-                        footer={footerContent}
+                        footer={footerDeletar}
                         onHide={() => this.setState({ showConfirmDialog: false })}>
                         <p className="m-0">
                             Deseja confirmar a exclusão deste lançamento?
