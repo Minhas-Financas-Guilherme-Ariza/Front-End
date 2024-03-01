@@ -13,6 +13,8 @@ import LancamentoService from "../../app/services/lancamentoService";
 
 import CategoriaService from "../../app/services/categoriaService";
 
+import CsvService from "../../app/services/csvService";
+
 import LocalStorageService from "../../app/services/localstorageService";
 import * as messages from "../../components/toastr"
 
@@ -27,8 +29,11 @@ import map from '../../svgs/Map.svg'
 import plusCircle from '../../svgs/Plus circle.svg'
 import selectFile from '../../svgs/SelectFile.svg'
 import xCancelar from '../../svgs/X.svg'
+import xBlue from '../../svgs/XBlue.svg'
 import upload from '../../svgs/Upload.svg'
+import tickOk from '../../svgs/tickOk.svg'
 
+import { mensagemErro, mensagemSucesso } from '../../components/toastr'
 
 
 class ConsultaLancamentos extends React.Component {
@@ -39,15 +44,21 @@ class ConsultaLancamentos extends React.Component {
         tipo: '',
         descricao: '',
         status: '',
-        id_categoria: '',
+        categoria: {},
         latitude: '',
         longitude: '',
+
+        categoriaCadastro: '',
+
         showConfirmDialog: false,
         showUploadDialog: false,
         showCadastrarCategoriaDialog: false,
+
         lancamentoDeletar: {},
         lancamentos: [],
-        categorias: []
+        categorias: [],
+
+        arquivoSelecionado: null
 
     }
 
@@ -55,6 +66,7 @@ class ConsultaLancamentos extends React.Component {
         super();
         this.service = new LancamentoService();
         this.serviceCategoria = new CategoriaService();
+        this.serviceCsv = new CsvService();
     }
 
     componentDidMount() {
@@ -84,7 +96,7 @@ class ConsultaLancamentos extends React.Component {
             tipo: this.state.tipo,
             descricao: this.state.descricao,
             status: this.state.status,
-            id_categoria: this.state.id_categoria,
+            categoria: this.state.categoria,
             latitude: this.state.latitude,
             longitude: this.state.longitude,
             usuario: usuarioLogado.id
@@ -166,6 +178,52 @@ class ConsultaLancamentos extends React.Component {
             })
     }
 
+    cadastraCategoria = () => {
+        const categoriaCadastro = { descricao: this.state.categoriaCadastro }
+
+        this.serviceCategoria
+            .salvar(categoriaCadastro)
+            .then(() => {
+                mensagemSucesso('Categoria cadastrada com sucesso!')
+                this.componentDidMount()
+                this.setState({ showCadastrarCategoriaDialog: false })
+            }).catch(error => {
+                mensagemErro(error.response.data)
+            })
+    }
+
+    handleArquivoSelecionado = (e) => {
+        this.setState({ arquivoSelecionado: e.target.files[0] });
+    }
+
+    handleUploadArquivo = () => {
+        const { arquivoSelecionado } = this.state;
+
+        if (!arquivoSelecionado) {
+            mensagemErro('Nenhum arquivo selecionado');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', arquivoSelecionado);
+
+        this.serviceCsv
+            .upload(formData)
+            .then(data => {
+                console.log('Resposta do servidor:', data);
+                mensagemSucesso('Arquivo enviado com sucesso!');
+                this.setState({ arquivoSelecionado: null });
+                this.setState({ showUploadDialog: false });
+            })
+            .catch(error => {
+                console.error('Erro no upload do arquivo:', error);
+                mensagemErro('Erro ao enviar arquivo. Por favor, tente novamente.');
+                this.setState({ arquivoSelecionado: null });
+                this.setState({ showUploadDialog: false });
+            });
+            
+    }
+
     render() {
 
         const meses = this.service.obterListaMeses()
@@ -176,7 +234,7 @@ class ConsultaLancamentos extends React.Component {
         let categoriasLista = []
         categoriasLista.push({ value: null, label: "Selecione..." })
         this.state.categorias.map((categorias) => {
-            categoriasLista.push({ value: categorias.descricao, label: categorias.descricao })
+            categoriasLista.push({ value: categorias.id, label: categorias.descricao })
 
         })
 
@@ -184,12 +242,6 @@ class ConsultaLancamentos extends React.Component {
         const footerDeletar = (
             <button className="btn btn-success" label="Confirmar" onClick={this.deletar} autoFocus >Deletar</button>
         );
-
-        const footerSimOuNao = (
-            <div className="modal-footer">
-                <Button label="Sim" icon={xCancelar} onClick={this.cancelarDelecao} />
-            </div>
-        )
 
 
         return (
@@ -254,13 +306,25 @@ class ConsultaLancamentos extends React.Component {
                             <div>Cadastrar nova categoria</div>
                         </button>
                         <hr style={{ width: '100%', margin: '0px' }} />
-                        <Dialog header="Cadastrar Categoria" visible={this.state.showCadastrarCategoriaDialog} style={{ width: '50vw' }} onHide={() => this.setState({ showCadastrarCategoriaDialog: false })} footer={footerSimOuNao}>
-                            <p className="m-0">
-                                Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-                                Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-                                consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
-                                Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-                            </p>
+                        <Dialog header="Cadastrar Categoria" visible={this.state.showCadastrarCategoriaDialog} style={{ width: '50vw' }} onHide={() => this.setState({ showCadastrarCategoriaDialog: false })}>
+                            <p>Descrição:</p>
+                            <input type="text"
+                                className="form-control"
+                                id="inputDescricao"
+                                value={this.state.categoriaCadastro}
+                                onChange={e => this.setState({ categoriaCadastro: e.target.value })}
+                                placeholder="Digite a descrição" />
+
+                            <div className="mt-4 d-flex flex-row-reverse">
+                                <button className="btn btn-info d-inline-flex align-items-center">
+                                    <img className="mx-1" src={tickOk}></img>
+                                    <div onClick={this.cadastraCategoria} className="mx-1 text-light">Confirmar</div>
+                                </button>
+                                <button onClick={() => this.setState({ showCadastrarCategoriaDialog: false })} className="btn d-inline-flex align-items-center">
+                                    <img className="mr-1" src={xBlue}></img>
+                                    <div className="text-info">Cancelar</div>
+                                </button>
+                            </div>
                         </Dialog>
 
 
@@ -291,6 +355,11 @@ class ConsultaLancamentos extends React.Component {
                                 </div>
                                 <div className="card-body">
                                     <h5>Arraste e solte o arquivo aqui para fazer o upload!</h5>
+                                    <div>
+                                        <input type="file" onChange={this.handleArquivoSelecionado} />
+
+                                        <button onClick={this.handleUploadArquivo}>Enviar</button>
+                                    </div>
                                 </div>
                             </div>
 

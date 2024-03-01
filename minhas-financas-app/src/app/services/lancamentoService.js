@@ -99,6 +99,9 @@ export default class LancamentoService extends ApiService{
         if(lancamentoFiltro.descricao){
             params = `${params}&descricao=${lancamentoFiltro.descricao}`
         }
+        if(lancamentoFiltro.categoria){
+            params = `${params}&categoria=${lancamentoFiltro.categoria}`
+        }
 
         return this.get(params)
     }
