@@ -1,4 +1,5 @@
 import ApiService from "../apiservice"
+import ErroValidacao from "../exception/ErroValidacao";
 
 export default class CsvService extends ApiService{
 
@@ -16,7 +17,7 @@ export default class CsvService extends ApiService{
     download(lancamentoFiltro){
         let params = "";
         if(lancamentoFiltro.ano){
-            params = `${params}&ano=${lancamentoFiltro.ano}`
+            params = `${params}ano=${lancamentoFiltro.ano}`
         }
         if(lancamentoFiltro.mes){
             params = `${params}&mes=${lancamentoFiltro.mes}`
@@ -34,8 +35,9 @@ export default class CsvService extends ApiService{
             params = `${params}&descricao=${lancamentoFiltro.descricao}`
         }
         if(lancamentoFiltro.categoria){
-            params = `${params}&categoria=${lancamentoFiltro.categoria}`
+            params = `${params}&id_categoria=${lancamentoFiltro.categoria}`
         }
+        console.log(`localhost:8080/api/arquivo/download?${params}`)
         return this.get(`/download?${params}`)
     }
 

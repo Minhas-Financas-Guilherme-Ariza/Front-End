@@ -94,7 +94,7 @@ class CadastroLancamentos extends React.Component {
 
     atualizar = () => {
 
-        const { descricao, valor, mes, ano, tipo, id, usuario, status } = this.state
+        const { descricao, valor, mes, ano, tipo, id, usuario, status, categoria } = this.state
 
         const lancamento = {
             descricao,
@@ -104,7 +104,8 @@ class CadastroLancamentos extends React.Component {
             tipo,
             id,
             usuario,
-            status
+            status,
+            categoria
            
         }
 
