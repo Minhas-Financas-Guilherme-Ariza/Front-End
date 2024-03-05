@@ -317,3 +317,26 @@ pre {
 .btn{
     margin: 5px;
 }
+
+/*Customizações adicionais */
+
+.btn-info{
+    background-color: #007BFF;
+}
+
+.btn-danger{
+    background-color: #DC3545;
+}
+
+.btn-secondary{
+    background-color:#6C757D;
+}
+
+.btn-success{
+    background-color: #17A2B8;
+}
+
+.h-100{
+    height: 3rem !important;
+    width: 100%;
+}

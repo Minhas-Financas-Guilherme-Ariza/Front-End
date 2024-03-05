@@ -1,13 +1,10 @@
 import ApiService from "../apiservice"
-import ErroValidacao from "../exception/ErroValidacao";
 
 export default class CsvService extends ApiService{
 
     constructor(){
         super('/api/arquivo')
     }
-
-  
 
     upload(file){
         return this.post("/upload", file)

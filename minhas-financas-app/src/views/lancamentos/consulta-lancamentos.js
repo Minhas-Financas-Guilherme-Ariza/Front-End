@@ -3,6 +3,7 @@ import React from "react";
 import { withRouter } from "react-router-dom"
 
 import Card from "../../components/card";
+
 import FormGroup from "../../components/form-group";
 
 import SelectMenu from "../../components/selectMenu";
@@ -20,28 +21,22 @@ import * as messages from "../../components/toastr"
 
 import { Dialog } from 'primereact/dialog'
 
-import { Button } from 'primereact/button'
-
 import download from '../../svgs/Download.svg'
 
-
-import map from '../../svgs/Map.svg'
 import plusCircle from '../../svgs/Plus circle.svg'
 import selectFile from '../../svgs/SelectFile.svg'
 import xAzul from '../../svgs/XAzul.svg'
 import xBranco from '../../svgs/XBranco.svg'
 import xVermelho from '../../svgs/XVermelho.svg'
-
 import upload from '../../svgs/Upload.svg'
 import tickOk from '../../svgs/tickOk.svg'
+import downloadBranco from '../../svgs/downloadBranco.svg'
+import lupa from '../../svgs/Lupa.svg'
+import plus from '../../svgs/plus.svg'
 
 import { mensagemErro, mensagemSucesso, mensagemAlert } from '../../components/toastr'
-import { AuthContext } from "../../main/provedorAutenticacao";
-
 
 class ConsultaLancamentos extends React.Component {
-
-    //const { login } = useContext(AuthContext)
 
     state = {
         ano: '',
@@ -49,13 +44,13 @@ class ConsultaLancamentos extends React.Component {
         tipo: '',
         descricao: '',
         status: '',
-        categoria: '',
+        categoria: null,
         latitude: '',
         longitude: '',
 
         categoriaCadastroDescricao: '',
 
-        showConfirmDialog: false,
+        showConfirmDeleteDialog: false,
         showUploadDialog: false,
         showCadastrarCategoriaDialog: false,
 
@@ -70,6 +65,8 @@ class ConsultaLancamentos extends React.Component {
 
         isLoadingDownload: false,
         isLoadingUpload: false,
+
+        showSizeError: false
 
     }
 
@@ -99,7 +96,6 @@ class ConsultaLancamentos extends React.Component {
         }
 
         const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
-
 
         const lancamentoFiltro = {
             ano: this.state.ano,
@@ -133,11 +129,11 @@ class ConsultaLancamentos extends React.Component {
     }
 
     abrirConfirmacao = (lancamento) => {
-        this.setState({ showConfirmDialog: true, lancamentoDeletar: lancamento })
+        this.setState({ showConfirmDeleteDialog: true, lancamentoDeletar: lancamento })
     }
 
     cancelarDelecao = () => {
-        this.setState({ showConfirmDialog: false, lancamentoDeletar: {} })
+        this.setState({ showConfirmDeleteDialog: false, lancamentoDeletar: {} })
     }
 
     abrirUpload = () => {
@@ -163,7 +159,7 @@ class ConsultaLancamentos extends React.Component {
                 const lancamentos = this.state.lancamentos
                 const index = lancamentos.indexOf(this.state.lancamentoDeletar)
                 lancamentos.splice(index, 1)
-                this.setState({ lancamentos: lancamentos, showConfirmDialog: false })
+                this.setState({ lancamentos: lancamentos, showConfirmDeleteDialog: false })
                 messages.mensagemSucesso('Lançamento deletado com sucesso!')
             }).catch(error => {
                 messages.mensagemErro('Ocorreu um erro ao tentar deletar o Lançamento.')
@@ -204,8 +200,9 @@ class ConsultaLancamentos extends React.Component {
             })
     }
 
-    formatFileSize = (size) => {
+    formatarFileSize = (size) => {
         if (size === 0) return '0 Bytes';
+        if (size >= 10000000) return this.setState({ showSizeError: true })
         const constanteConversao = 1024;
         const tamanhos = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
         const medida = Math.floor(Math.log(size) / Math.log(constanteConversao));
@@ -229,18 +226,23 @@ class ConsultaLancamentos extends React.Component {
         const minute = String(currentDate.getMinutes()).padStart(2, '0')
         const second = String(currentDate.getSeconds()).padStart(2, '0')
 
-        const formattedDate = `${year}-${month}-${day}_${hour}-${minute}-${second}`
+        const dataFormatada = `${year}-${month}-${day}_${hour}-${minute}-${second}`
 
-        return formattedDate
+        return dataFormatada
     }
 
     handleArquivoSelecionado = (e) => {
         this.setState({ arquivoSelecionado: e.target.files[0] });
         this.setState({ nomeArquivo: e.target.files[0].name });
-        this.setState({ tamanhoArquivo: this.formatFileSize(e.target.files[0].size) });
+
+        this.setState({ tamanhoArquivo: this.formatarFileSize(e.target.files[0].size) });
     }
 
     handleUploadArquivo = () => {
+
+        if (this.state.showSizeError == true) {
+            return
+        }
 
         const { arquivoSelecionado } = this.state;
 
@@ -262,6 +264,7 @@ class ConsultaLancamentos extends React.Component {
 
                 this.setState({ arquivoSelecionado: null });
                 this.setState({ showUploadDialog: false });
+                this.setState({ showSizeError: false })
             })
             .catch(error => {
                 this.setState({ isLoadingUpload: false });
@@ -269,6 +272,7 @@ class ConsultaLancamentos extends React.Component {
                 mensagemErro('Erro ao enviar arquivo. Por favor, tente novamente.');
                 this.setState({ arquivoSelecionado: null });
                 this.setState({ showUploadDialog: false });
+                this.setState({ showSizeError: false })
             });
 
     }
@@ -311,12 +315,6 @@ class ConsultaLancamentos extends React.Component {
             categoriasLista.push({ value: categoriaIteracao.id, label: categoriaIteracao.descricao })
 
         })
-
-
-        const footerDeletar = (
-            <button className="btn btn-danger" label="Confirmar" onClick={this.deletar} autoFocus >Deletar</button>
-        );
-
 
         return (
             <Card title='Gerenciar Lançamentos'>
@@ -364,24 +362,32 @@ class ConsultaLancamentos extends React.Component {
                             </FormGroup>
 
 
-                            {!this.state.isLoadingDownload &&
+                            {!this.state.isLoadingDownload ?
                                 <>
-                                    <button onClick={this.buscar} type="button" className="btn btn-success"> <i className="pi pi-search"></i> Buscar</button>
-                                    <button onClick={this.preparaFormularioCadastro} type="button" className="btn btn-danger"> <i className="pi pi-plus"></i> Cadastrar</button>
+                                    <button onClick={this.buscar} type="button" className="btn btn-success ">
+                                        <img src={lupa} className="mx-1" />
+                                        Buscar
+                                    </button>
+                                    <button onClick={this.preparaFormularioCadastro} type="button" className="btn btn-danger">
+                                        <img src={plus} />
+                                        Cadastrar
+                                    </button>
                                     <button onClick={this.download} type="button" className="btn btn-info">
-                                        <i className="pi pi-plus"></i>
+                                        <img src={downloadBranco} className="mx-1" />
                                         Exportar Dados
                                     </button>
                                 </>
-                            }
-
-
-                            {this.state.isLoadingDownload &&
+                                :
                                 <>
-                                    <button disabled onClick={this.buscar} type="button" className="btn btn-success"> <i className="pi pi-search"></i> Buscar</button>
-                                    <button disabled onClick={this.preparaFormularioCadastro} type="button" className="btn btn-danger"> <i className="pi pi-plus"></i> Cadastrar</button>
+                                    <button disabled onClick={this.buscar} type="button" className="btn btn-success">
+                                        <img src={lupa} />
+                                        Buscar</button>
+                                    <button disabled onClick={this.preparaFormularioCadastro} type="button" className="btn btn-danger">
+                                        <img src={plus} />
+                                        Cadastrar
+                                    </button>
                                     <button disabled onClick={this.download} type="button" className="btn btn-info">
-                                        <i className="pi pi-plus"></i>
+                                        <img src={downloadBranco} />
                                         Exportando dados
                                     </button>
                                 </>
@@ -391,14 +397,14 @@ class ConsultaLancamentos extends React.Component {
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: '50%', height: '100%', margin: '0px', gap: '18px' }}>
 
-                        <h2 style={{ margin: '0px' }}>Outras opções</h2>
-                        <hr style={{ width: '100%', margin: '0px' }} />
+                        <h2 className="m-0">Outras opções</h2>
+                        <hr className="w-100 m-0" />
 
-                        <button onClick={this.abrirCadastrarCategoria} style={{ margin: '0px' }} className="btn border border-secondary d-flex align-items-center justify-content-center mx-auto">
+                        <button onClick={this.abrirCadastrarCategoria} className="btn border border-secondary d-flex align-items-center justify-content-center mx-auto">
                             <img src={plusCircle} alt="Ícone Plus Circle" className="mr-2" />
                             <div>Cadastrar nova categoria</div>
                         </button>
-                        <hr style={{ width: '100%', margin: '0px' }} />
+                        <hr className="w-100 m-0" />
                         <Dialog header="Cadastrar Categoria" visible={this.state.showCadastrarCategoriaDialog} style={{ width: '50vw' }} onHide={() => this.setState({ showCadastrarCategoriaDialog: false })}>
                             <p>Descrição:</p>
                             <input type="text"
@@ -413,7 +419,7 @@ class ConsultaLancamentos extends React.Component {
                                     <img className="mx-1" src={tickOk}></img>
                                     <div onClick={this.cadastraCategoria} className="mx-1 text-light">Confirmar</div>
                                 </button>
-                                <button onClick={() => this.setState({ showCadastrarCategoriaDialog: false , categoriaCadastroDescricao: ''})} className="btn d-inline-flex align-items-center">
+                                <button onClick={() => this.setState({ showCadastrarCategoriaDialog: false, categoriaCadastroDescricao: '' })} className="btn d-inline-flex align-items-center">
                                     <img className="mr-1" src={xAzul}></img>
                                     <div className="text-info">Cancelar</div>
                                 </button>
@@ -421,7 +427,7 @@ class ConsultaLancamentos extends React.Component {
                         </Dialog>
 
 
-                        <button onClick={this.abrirUpload} style={{ margin: '0px' }} className="btn border border-secondary d-flex align-items-center justify-content-center mx-auto">
+                        <button onClick={this.abrirUpload} className="btn border border-secondary d-flex align-items-center justify-content-center mx-auto m-0">
                             <img src={download} alt="Ícone Download" className="mr-2" />
                             <div>Realizar upload de arquivo</div>
                         </button>
@@ -433,68 +439,69 @@ class ConsultaLancamentos extends React.Component {
                             onHide={() => this.setState({ showUploadDialog: false })}>
                             <div className="card">
                                 <div className="card-header">
-                                    {!this.state.isLoadingUpload &&
+                                    {!this.state.isLoadingUpload ?
                                         <>
-                                            <button style={{ backgroundColor: '#007BFF', width: '180px' }} className="btn text-white d-inline-flex align-items-center position-relative">
+                                            <button className=" btn btn-info text-white d-inline-flex align-items-center position-relative">
                                                 <img src={selectFile}></img>
                                                 Selecione o arquivo
                                                 <input type="file" className="custom-file-input position-absolute w-100" onChange={this.handleArquivoSelecionado} accept=".csv" />
                                             </button>
-                                            <button style={{ backgroundColor: '#17A2B8' }} onClick={this.handleUploadArquivo} className="btn text-white d-inline-flex align-items-center">
+                                            <button onClick={this.handleUploadArquivo} className="btn btn-success text-white d-inline-flex align-items-center">
                                                 <img src={upload}></img>
                                                 Upload
                                             </button>
-                                            <button style={{ backgroundColor: '#DC3545' }} onClick={() => this.setState({ showUploadDialog: false, arquivoSelecionado: null })} className="btn text-white d-inline-flex align-items-center">
+                                            <button onClick={() => this.setState({ showUploadDialog: false, arquivoSelecionado: null })} className="btn btn-danger text-white d-inline-flex align-items-center">
                                                 <img src={xBranco}></img>
                                                 Cancelar
                                             </button>
                                         </>
-                                    }
-
-                                    {this.state.isLoadingUpload &&
+                                        :
                                         <>
-                                            <button disabled style={{ backgroundColor: '#007BFF', width: '180px' }} className="btn text-white d-inline-flex align-items-center position-relative">
+                                            <button disabled className="btn btn-info text-white d-inline-flex align-items-center position-relative">
                                                 <img src={selectFile}></img>
                                                 Selecione o arquivo
                                                 <input disabled type="file" className="custom-file-input position-absolute w-100" onChange={this.handleArquivoSelecionado} accept=".csv" />
                                             </button>
-                                            <button disabled style={{ backgroundColor: '#17A2B8' }} onClick={this.handleUploadArquivo} className="btn text-white d-inline-flex align-items-center">
+                                            <button disabled onClick={this.handleUploadArquivo} className="btn btn-success text-white d-inline-flex align-items-center">
                                                 <img src={upload}></img>
                                                 Upload
                                             </button>
-                                            <button disabled style={{ backgroundColor: '#DC3545' }} onClick={() => this.setState({ showUploadDialog: false, arquivoSelecionado: null })} className="btn text-white d-inline-flex align-items-center">
+                                            <button disabled onClick={() => this.setState({ showUploadDialog: false, arquivoSelecionado: null })} className="btn btn-danger text-white d-inline-flex align-items-center">
                                                 <img src={xBranco}></img>
                                                 Cancelar
                                             </button>
-                                            <div className="">Carregando...</div>
 
                                         </>
-
                                     }
 
-
                                 </div>
-                                <div className="card-body">
-                                    {!this.state.arquivoSelecionado && (
-                                        <>
-                                            <h5>Arraste e solte o arquivo aqui para fazer o upload!</h5>
-                                            <input type="file" className="custom-file-input" onChange={this.handleArquivoSelecionado} accept=".csv" />
-                                        </>
-                                    )}
-                                    {this.state.arquivoSelecionado && (
-                                        <div className="d-flex flex-row">
+                                {!this.state.arquivoSelecionado ?
+                                    <label className="card-body p-0 mt-3">
+                                        <input className="custom-file-input h-100 position-absolute" type="file" onChange={this.handleArquivoSelecionado} accept=".csv" />
+                                        <h5 className="d-flex align-items-center mx-4"> Arraste e solte o arquivo aqui para fazer o upload!</h5>
+                                    </label>
+                                    :
+                                    <div>
+                                        {this.state.showSizeError && (
+                                            <li class="list-group-item-danger d-flex justify-content-between align-items-center m-3 p-3 rounded">
+                                                Arquivo muito grande! O tamanho máximo aceito é 10 MB.
+                                            </li>
+                                        )}
+                                        <div className="card-body my-3 p-0 d-flex flex-row">
+
                                             <div className="mx-5">{this.state.nomeArquivo}</div>
                                             <div className="mx-5">{this.state.tamanhoArquivo}</div>
 
-                                            <img role="button" src={xVermelho} onClick={() => this.setState({ arquivoSelecionado: false })} />
+                                            <img role="button" src={xVermelho} onClick={() => this.setState({ arquivoSelecionado: false, showSizeError: false })} />
 
                                         </div>
-                                    )}
-                                </div>
+
+                                    </div>
+                                }
+                                
                             </div>
 
                         </Dialog>
-
 
                     </div>
 
@@ -511,13 +518,18 @@ class ConsultaLancamentos extends React.Component {
                     </div>
                     <Dialog
                         header="Confirmação"
-                        visible={this.state.showConfirmDialog}
+                        visible={this.state.showConfirmDeleteDialog}
                         style={{ width: '50vw' }}
-                        footer={footerDeletar}
-                        onHide={() => this.setState({ showConfirmDialog: false })}>
+                        onHide={() => this.setState({ showConfirmDeleteDialog: false })}>
                         <p className="m-0">
                             Deseja confirmar a exclusão deste lançamento?
                         </p>
+
+                        <div className="d-flex flex-row-reverse">
+                            <button className="btn btn-danger" label="Confirmar" onClick={this.deletar} autoFocus >Deletar</button>
+                            <button className="btn btn-info" label="Confirmar" onClick={() => this.setState({ showConfirmDeleteDialog: false })} autoFocus >Cancelar</button>
+
+                        </div>
                     </Dialog>
                 </div>
             </Card>

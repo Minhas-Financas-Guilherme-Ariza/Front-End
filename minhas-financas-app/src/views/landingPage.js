@@ -1,6 +1,8 @@
 import React from "react";
 import { } from 'react-router-dom'
 
+import IconAcessar from "../svgs/Acessar.svg"
+
 class LandingPage extends React.Component{
 
     goToHomePage = () =>{
@@ -13,11 +15,12 @@ class LandingPage extends React.Component{
                 <h2>
                     Bem vindo ao sistema Minhas Finanças!
                 </h2>
-                    Este é seu sistema para controle de finanças pessoais, clique no botão abaixo para acessar o sistema<br/><br/>
+                Esse é o seu sistema para controle de finanças pessoais, clique no botão para acessar o sistema:<br/><br/>
 
                     <div className="offset-md-4 col-md-4">
-                        <button style={{width: '100%'}} className="btn btn-success" onClick={this.goToHomePage}>
-                            <i className="pi pi-sign-in"></i>acessar
+                        <button  className="btn btn-info" onClick={this.goToHomePage}>
+                            <img src={IconAcessar} />
+                            Acessar
                         </button>
                     </div>
 

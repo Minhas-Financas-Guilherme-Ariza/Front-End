@@ -95,12 +95,11 @@ export default class LancamentoService extends ApiService{
         if(lancamentoFiltro.usuario){
             params = `${params}&usuario=${lancamentoFiltro.usuario}`
         }
-
         if(lancamentoFiltro.descricao){
             params = `${params}&descricao=${lancamentoFiltro.descricao}`
         }
         if(lancamentoFiltro.categoria){
-            params = `${params}&categoria=${lancamentoFiltro.categoria}`
+            params = `${params}&id_categoria=${lancamentoFiltro.categoria}`
         }
 
         return this.get(params)
