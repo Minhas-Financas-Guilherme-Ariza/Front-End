@@ -7,6 +7,7 @@ import FormGroup from "../../components/form-group";
 import SelectMenu from "../../components/selectMenu";
 
 import LancamentoService from "../../app/services/lancamentoService";
+import CategoriaService from "../../app/services/categoriaService";
 
 import * as messages from '../../components/toastr'
 
@@ -22,15 +23,18 @@ class CadastroLancamentos extends React.Component {
         ano: '',
         tipo: '',
         status: '',
+        categoria: {},
         usuario: null,
         atualizando: false,
 
+        categorias: []
 
     }
 
     constructor() {
         super()
         this.service = new LancamentoService()
+        this.serviceCategoria = new CategoriaService()
     }
 
     componentDidMount(){
@@ -44,18 +48,27 @@ class CadastroLancamentos extends React.Component {
                     messages.mensagemErro(error.response.data)
                 })
         }
+
+        this.serviceCategoria
+        .obterTodasCategorias()
+        .then(response => {
+            this.setState({ categorias: response.data })
+        }).catch(error => {
+            messages.mensagemErro(error.response.data)
+        })
     }
 
     submit = () => {
         const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
-        const { descricao, valor, mes, ano, tipo } = this.state
+        const { descricao, valor, mes, ano, tipo, categoria } = this.state
         const lancamento = {
             descricao,
             valor,
             mes,
             ano,
             tipo,
-            usuario: usuarioLogado.id
+            usuario: usuarioLogado.id,
+            categoria
         }
 
             
@@ -81,7 +94,7 @@ class CadastroLancamentos extends React.Component {
 
     atualizar = () => {
 
-        const { descricao, valor, mes, ano, tipo, id, usuario, status } = this.state
+        const { descricao, valor, mes, ano, tipo, id, usuario, status, categoria } = this.state
 
         const lancamento = {
             descricao,
@@ -91,7 +104,8 @@ class CadastroLancamentos extends React.Component {
             tipo,
             id,
             usuario,
-            status
+            status,
+            categoria
            
         }
 
@@ -120,6 +134,13 @@ class CadastroLancamentos extends React.Component {
 
         const tipos = this.service.obterListaTipos()
         const meses = this.service.obterListaMeses()
+
+        let categoriasLista = []
+        categoriasLista.push({ value: null, label: "Selecione..." })
+        this.state.categorias.map((categorias) => {
+            categoriasLista.push({ value: categorias.id, label: categorias.descricao })
+
+        })
 
         return (
             <Card title={this.state.atualizando ? 'Atualização de Lançamento' : 'Cadastro de Lançamento'}>
@@ -189,8 +210,20 @@ class CadastroLancamentos extends React.Component {
                                 className="form-control"
                                 disabled 
                                 name="status"
+                                placeholder="PENDENTE"
                                 value={this.state.status} 
                                 onChange={this.handleChange}/>
+                        </FormGroup>
+                    </div>
+                    <div className="col-md-12">
+                        <FormGroup id="inputCategoria" label="Categoria: *">
+                        <SelectMenu
+                                id="inputCategoria"
+                                lista={categoriasLista}
+                                className="form-control"
+                                name="categoria"
+                                value={this.state.categoria}
+                                onChange={this.handleChange} />
                         </FormGroup>
                     </div>
 

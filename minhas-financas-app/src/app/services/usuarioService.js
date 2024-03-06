@@ -16,7 +16,7 @@ class UsuarioService extends ApiService{
     }
 
     salvar(usuario){
-        return this.post('/', usuario)
+        return this.post('', usuario)
     }
 
     validar(usuario){
@@ -36,7 +36,7 @@ class UsuarioService extends ApiService{
         if(!usuario.senha || !usuario.senhaRepeticao){
             erros.push('Digite a senha 2x.')
         }else if( usuario.senha !== usuario.senhaRepeticao){
-            erros.push('As senhas não batem.')
+            erros.push('As senhas não coincidem.')
         }
 
         if(erros && erros.length > 0 ){

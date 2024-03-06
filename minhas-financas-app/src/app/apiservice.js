@@ -1,7 +1,9 @@
 import axios from "axios"
 
+const baseURL = process.env.REACT_APP_API_URL
+
 const httpClient = axios.create ({
-    baseURL: "http://localhost:8080",
+    baseURL: baseURL,
     withCredentials: true
 })
 
@@ -33,7 +35,8 @@ class ApiService{
     get(url){
         const requestUrl = `${this.apiurl}${url}`
         return httpClient.get(requestUrl)
-     }
+    }
+  
 
 
 }

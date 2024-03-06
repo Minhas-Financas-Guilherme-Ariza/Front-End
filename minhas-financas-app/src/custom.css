@@ -1,3 +1,13 @@
+@font-face {
+    font-family: "San Francisco";
+    font-weight: 400;
+    src: url("https://applesocial.s3.amazonaws.com/assets/styles/fonts/sanfrancisco/sanfranciscodisplay-regular-webfont.woff");
+  }
+
+*{
+    font-family: "San Francisco";
+}
+
 body {
     padding-top: 120px;
 }
@@ -306,4 +316,27 @@ pre {
 
 .btn{
     margin: 5px;
+}
+
+/*Customizações adicionais */
+
+.btn-info{
+    background-color: #007BFF;
+}
+
+.btn-danger{
+    background-color: #DC3545;
+}
+
+.btn-secondary{
+    background-color:#6C757D;
+}
+
+.btn-success{
+    background-color: #17A2B8;
+}
+
+.h-100{
+    height: 3rem !important;
+    width: 100%;
 }

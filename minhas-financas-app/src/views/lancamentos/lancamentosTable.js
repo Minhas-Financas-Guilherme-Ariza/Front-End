@@ -6,8 +6,8 @@ export default props => {
     const rows = props.lancamentos.map(lancamento =>{
         return(
             <tr key={lancamento.id}>
-                <td>{lancamento.descricao}</td>
-                <td>{ currencyFormatter.format(lancamento.valor, {locale:'pt-BR'}) }</td>
+                <td style={{maxWidth: '250px'}}>{lancamento.descricao}</td>
+                <td style={{maxWidth: '250px'}}>{ currencyFormatter.format(lancamento.valor, {locale:'pt-BR'}) }</td>
                 <td>{lancamento.tipo}</td>
                 <td>{lancamento.mes}</td>
                 <td>{lancamento.status}</td>
