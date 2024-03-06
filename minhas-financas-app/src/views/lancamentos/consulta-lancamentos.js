@@ -240,7 +240,7 @@ class ConsultaLancamentos extends React.Component {
 
     handleUploadArquivo = () => {
 
-        if (this.state.showSizeError == true) {
+        if (this.state.showSizeError === true) {
             return
         }
 
@@ -261,20 +261,21 @@ class ConsultaLancamentos extends React.Component {
             .then(response => {
                 this.setState({ isLoadingUpload: false });
                 mensagemAlert('Total de linhas processadas: ' + response.data.lancamentosTotais + "\nLinhas processadas com sucesso: " + response.data.lancamentosComSucesso);
-
-                this.setState({ arquivoSelecionado: null });
-                this.setState({ showUploadDialog: false });
-                this.setState({ showSizeError: false })
+                this.resetStatesUpload()
             })
             .catch(error => {
                 this.setState({ isLoadingUpload: false });
                 console.error('Erro no upload do arquivo:', error);
                 mensagemErro('Erro ao enviar arquivo. Por favor, tente novamente.');
-                this.setState({ arquivoSelecionado: null });
-                this.setState({ showUploadDialog: false });
-                this.setState({ showSizeError: false })
+                this.resetStatesUpload()
             });
 
+    }
+
+    resetStatesUpload(){
+        this.setState({ arquivoSelecionado: null });
+        this.setState({ showUploadDialog: false });
+        this.setState({ showSizeError: false })
     }
 
     download = () => {
@@ -365,29 +366,29 @@ class ConsultaLancamentos extends React.Component {
                             {!this.state.isLoadingDownload ?
                                 <>
                                     <button onClick={this.buscar} type="button" className="btn btn-success ">
-                                        <img src={lupa} className="mx-1" />
+                                        <img src={lupa} className="mx-1"  alt="Lupa"/>
                                         Buscar
                                     </button>
                                     <button onClick={this.preparaFormularioCadastro} type="button" className="btn btn-danger">
-                                        <img src={plus} />
+                                        <img src={plus} alt="Sinal de soma" />
                                         Cadastrar
                                     </button>
                                     <button onClick={this.download} type="button" className="btn btn-info">
-                                        <img src={downloadBranco} className="mx-1" />
+                                        <img src={downloadBranco} className="mx-1" alt="Ícone download"/>
                                         Exportar Dados
                                     </button>
                                 </>
                                 :
                                 <>
                                     <button disabled onClick={this.buscar} type="button" className="btn btn-success">
-                                        <img src={lupa} />
+                                        <img src={lupa} alt="Lupa"/>
                                         Buscar</button>
                                     <button disabled onClick={this.preparaFormularioCadastro} type="button" className="btn btn-danger">
-                                        <img src={plus} />
+                                        <img src={plus} alt="Sinal de soma"/>
                                         Cadastrar
                                     </button>
                                     <button disabled onClick={this.download} type="button" className="btn btn-info">
-                                        <img src={downloadBranco} />
+                                        <img src={downloadBranco} alt="Ícone download"/>
                                         Exportando dados
                                     </button>
                                 </>
@@ -416,11 +417,11 @@ class ConsultaLancamentos extends React.Component {
 
                             <div className="mt-4 d-flex flex-row-reverse">
                                 <button className="btn btn-info d-inline-flex align-items-center">
-                                    <img className="mx-1" src={tickOk}></img>
+                                    <img className="mx-1" src={tickOk} alt="Ok"></img>
                                     <div onClick={this.cadastraCategoria} className="mx-1 text-light">Confirmar</div>
                                 </button>
                                 <button onClick={() => this.setState({ showCadastrarCategoriaDialog: false, categoriaCadastroDescricao: '' })} className="btn d-inline-flex align-items-center">
-                                    <img className="mr-1" src={xAzul}></img>
+                                    <img className="mr-1" src={xAzul} alt="Ícone fechar"></img>
                                     <div className="text-info">Cancelar</div>
                                 </button>
                             </div>
@@ -428,7 +429,7 @@ class ConsultaLancamentos extends React.Component {
 
 
                         <button onClick={this.abrirUpload} className="btn border border-secondary d-flex align-items-center justify-content-center mx-auto m-0">
-                            <img src={download} alt="Ícone Download" className="mr-2" />
+                            <img src={download} alt="Ícone Download" className="mr-2"/>
                             <div>Realizar upload de arquivo</div>
                         </button>
                         <hr style={{ width: '100%', margin: '0' }} />
@@ -442,32 +443,32 @@ class ConsultaLancamentos extends React.Component {
                                     {!this.state.isLoadingUpload ?
                                         <>
                                             <button className=" btn btn-info text-white d-inline-flex align-items-center position-relative">
-                                                <img src={selectFile}></img>
+                                                <img src={selectFile} alt="Ícone selecionar arquivo"/>
                                                 Selecione o arquivo
                                                 <input type="file" className="custom-file-input position-absolute w-100" onChange={this.handleArquivoSelecionado} accept=".csv" />
                                             </button>
                                             <button onClick={this.handleUploadArquivo} className="btn btn-success text-white d-inline-flex align-items-center">
-                                                <img src={upload}></img>
+                                                <img src={upload} alt="Ícone upload"/>
                                                 Upload
                                             </button>
                                             <button onClick={() => this.setState({ showUploadDialog: false, arquivoSelecionado: null })} className="btn btn-danger text-white d-inline-flex align-items-center">
-                                                <img src={xBranco}></img>
+                                                <img src={xBranco} alt="Ícone"/>
                                                 Cancelar
                                             </button>
                                         </>
                                         :
                                         <>
                                             <button disabled className="btn btn-info text-white d-inline-flex align-items-center position-relative">
-                                                <img src={selectFile}></img>
+                                                <img src={selectFile} alt="Ícone selecionar arquivo"/>
                                                 Selecione o arquivo
                                                 <input disabled type="file" className="custom-file-input position-absolute w-100" onChange={this.handleArquivoSelecionado} accept=".csv" />
                                             </button>
                                             <button disabled onClick={this.handleUploadArquivo} className="btn btn-success text-white d-inline-flex align-items-center">
-                                                <img src={upload}></img>
+                                                <img src={upload} alt="Ícone upload"/>
                                                 Upload
                                             </button>
                                             <button disabled onClick={() => this.setState({ showUploadDialog: false, arquivoSelecionado: null })} className="btn btn-danger text-white d-inline-flex align-items-center">
-                                                <img src={xBranco}></img>
+                                                <img src={xBranco} alt="Ícone"/>
                                                 Cancelar
                                             </button>
 
@@ -492,7 +493,7 @@ class ConsultaLancamentos extends React.Component {
                                             <div className="mx-5">{this.state.nomeArquivo}</div>
                                             <div className="mx-5">{this.state.tamanhoArquivo}</div>
 
-                                            <img role="button" src={xVermelho} onClick={() => this.setState({ arquivoSelecionado: false, showSizeError: false })} />
+                                            <img role="button" src={xVermelho} alt="Ícone fechar" onClick={() => this.setState({ arquivoSelecionado: false, showSizeError: false })} />
 
                                         </div>
 

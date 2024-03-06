@@ -49,14 +49,14 @@ class Home extends React.Component {
                         className="btn btn-secondary btn-lg" 
                         href="/cadastro-usuarios" 
                         role="button">
-                        <img src={usuarioIcone}></img> 
+                        <img src={usuarioIcone} alt="Ícone usuário"/>
                         Cadastrar Usuário
                         </a>
                         <a 
                         className="btn btn-info btn-lg" 
                         href="/cadastro-lancamentos" 
                         role="button">
-                        <img src={cartaoIcone}></img> 
+                        <img src={cartaoIcone} alt="Ícone cartão"/>
                         Cadastrar Lançamento
                         </a>
                     </p>
