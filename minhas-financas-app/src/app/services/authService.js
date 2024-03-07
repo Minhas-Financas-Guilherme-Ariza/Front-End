@@ -16,7 +16,6 @@ export default class AuthService{
         }
         const decodedToken = jwt.decode(token)
         const expiration = decodedToken.exp
-
         const isTokenInvalido = Date.now() >= (expiration * 1000)
 
         return !isTokenInvalido;
@@ -43,5 +42,4 @@ export default class AuthService{
         AuthService.logar(usuario, token)
         return usuario
     }
-
 }

@@ -1,6 +1,5 @@
 import toastr from "toastr"
 
-
 toastr.options = {
     "closeButton": true,
     "debug": false,
@@ -30,6 +29,7 @@ toastr.options = {
   export function mensagemSucesso(mensagem){
     mostrarMensagem('Sucesso', mensagem, 'success')
   }
+
   export function mensagemAlert(mensagem){
     mostrarMensagem('Alerta', mensagem, 'warning')
   }

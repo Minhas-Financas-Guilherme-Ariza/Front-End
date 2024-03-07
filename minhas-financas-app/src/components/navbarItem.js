@@ -9,11 +9,9 @@ function NavbarItem({render, ...props}){
             </li>
     
         )
-
+        
     }else{
         return false
     }
-
 }
-
 export default NavbarItem
