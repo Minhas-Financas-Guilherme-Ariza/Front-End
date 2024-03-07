@@ -12,7 +12,6 @@ export default props => {
                 <td>{lancamento.mes}</td>
                 <td>{lancamento.status}</td>
                 <td>
-
                     <button title="Efetivar"
                             disabled={lancamento.status !== 'PENDENTE'}
                             onClick={e => props.alterarStatus(lancamento, 'EFETIVADO')}
@@ -27,25 +26,19 @@ export default props => {
                             type="button">
                             <i className="pi pi-times"></i>
                     </button>
-
                     <button title="Editar"
                             type="button" 
                             className="btn btn-primary"
                             onClick={ e => props.editAction(lancamento.id)}>
                             <i className="pi pi-pencil"></i>
-
                     </button>
-
                     <button title="Excluir"
                             type="button"
                             className="btn btn-danger"
                             onClick={ e => props.deleteAction(lancamento)}>
                             <i className="pi pi-trash"></i>
-
                     </button>
-
                 </td>
-
             </tr>
         )
     })
@@ -64,6 +57,5 @@ export default props => {
                 {rows}
             </tbody>
         </table>
-
     )
 }

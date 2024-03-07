@@ -52,7 +52,6 @@ class ProvedorAutenticacao extends React.Component{
     }
 
     render(){
-
         if(this.state.isLoading){
             return null;
         }
@@ -71,5 +70,4 @@ class ProvedorAutenticacao extends React.Component{
         )
     }
 }
-
 export default ProvedorAutenticacao;

@@ -1,17 +1,13 @@
 import React from "react";
-
 import { withRouter } from "react-router-dom";
-
 import Card from "../../components/card";
 import FormGroup from "../../components/form-group";
 import SelectMenu from "../../components/selectMenu";
-
-import LancamentoService from "../../app/services/lancamentoService";
-import CategoriaService from "../../app/services/categoriaService";
-
 import * as messages from '../../components/toastr'
 
 import LocalStorageService from "../../app/services/localstorageService";
+import LancamentoService from "../../app/services/lancamentoService";
+import CategoriaService from "../../app/services/categoriaService";
 
 class CadastroLancamentos extends React.Component {
 
@@ -26,9 +22,7 @@ class CadastroLancamentos extends React.Component {
         categoria: {},
         usuario: null,
         atualizando: false,
-
         categorias: []
-
     }
 
     constructor() {
@@ -71,7 +65,6 @@ class CadastroLancamentos extends React.Component {
             categoria
         }
 
-            
         try {
             this.service.validar(lancamento)
         }
@@ -93,9 +86,7 @@ class CadastroLancamentos extends React.Component {
     }
 
     atualizar = () => {
-
         const { descricao, valor, mes, ano, tipo, id, usuario, status, categoria } = this.state
-
         const lancamento = {
             descricao,
             valor,
@@ -117,24 +108,17 @@ class CadastroLancamentos extends React.Component {
             }).catch(error => {
                 messages.mensagemErro(error.response.data)
             })
-        
-
     }
 
     handleChange = (event) => {
         const value = event.target.value
         const name = event.target.name
-
         this.setState({ [name]: value })
-
     }
 
-
     render(){
-
         const tipos = this.service.obterListaTipos()
         const meses = this.service.obterListaMeses()
-
         let categoriasLista = []
         categoriasLista.push({ value: null, label: "Selecione..." })
         this.state.categorias.map((categorias) => {
@@ -178,7 +162,6 @@ class CadastroLancamentos extends React.Component {
                         </FormGroup>
                     </div>
                 </div>
-
                 <div className="row">
                     <div className="col-md-4">
                         <FormGroup id="inputValor" label="Valor: *">
@@ -226,23 +209,17 @@ class CadastroLancamentos extends React.Component {
                                 onChange={this.handleChange} />
                         </FormGroup>
                     </div>
-
                     <div className="container">
-
                         {this.state.atualizando ?(
                             <button onClick={this.atualizar} className="btn btn-success"> <i className="pi pi-refresh"></i> Atualizar</button>
                         ) : (
                             <button onClick={this.submit} className="btn btn-success"> <i className="pi pi-save"></i> Salvar</button>
                         )}
-
                         <button onClick={ e => this.props.history.push('/consulta-lancamentos')} className="btn btn-danger"> <i className="pi pi-times"></i> Cancelar</button>
                     </div>
-
-
                 </div>
             </Card>
         )
     }
 }
-
 export default withRouter(CadastroLancamentos)

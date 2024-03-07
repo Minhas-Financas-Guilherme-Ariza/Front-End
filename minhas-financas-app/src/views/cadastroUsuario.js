@@ -2,11 +2,8 @@ import React from 'react'
 import Card from '../components/card'
 import FormGroup from '../components/form-group'
 import { withRouter } from 'react-router-dom'
-
 import UsuarioService from '../app/services/usuarioService'
-
 import { mensagemErro, mensagemSucesso } from '../components/toastr'
-
 
 class CadastroUsuario extends React.Component {
 
@@ -24,13 +21,10 @@ class CadastroUsuario extends React.Component {
 
 
     cadastrar = () => {
-
         const { nome, email, senha, senhaRepeticao, } = this.state
-
         const usuario = {
             nome, email, senha, senhaRepeticao
         }
-
         try {
             this.service.validar(usuario)
         } catch (erro) {
@@ -38,21 +32,17 @@ class CadastroUsuario extends React.Component {
             msgs.forEach(msg => mensagemErro(msg))
             return false
         }
-
         this.service.salvar(usuario).then(() => {
             mensagemSucesso('Usuário cadastrado com sucesso! Faça o login para acessar o sistema.')
             this.props.history.push("/login")
         }).catch(error => {
             mensagemErro(error.response.data)
         })
-
-
     }
 
     cancelar = () => {
         this.props.history.push("/login")
     }
-
 
     render() {
         return (
@@ -90,11 +80,8 @@ class CadastroUsuario extends React.Component {
                                         onChange={e => this.setState({ senhaRepeticao: e.target.value })} />
                                 </FormGroup>
 
-
                                 <div className='d-flex align-items-center'>
-
                                     <div className='mr-auto text-dark'> <small> *Preenchimento obrigatório </small></div>
-
                                     <div className='p-2 '>
                                         <button onClick={this.cadastrar} type="button" className='btn btn-secondary'>
                                             <div className='d-flex  justify-content-center align-items-center'>
@@ -109,9 +96,7 @@ class CadastroUsuario extends React.Component {
                                             </div>
                                         </button>
                                     </div>
-
                                 </div>
-
                             </div>
                         </div>
                     </div>
@@ -119,6 +104,5 @@ class CadastroUsuario extends React.Component {
             </div>
         )
     }
-
 }
 export default withRouter(CadastroUsuario)

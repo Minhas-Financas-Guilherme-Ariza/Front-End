@@ -1,15 +1,10 @@
 import React from 'react'
 import Card from '../components/card'
 import FormGroup from '../components/form-group';
-
 import { withRouter } from 'react-router-dom'
-
 import UsuarioService from '../app/services/usuarioService';
-
 import { mensagemErro } from '../components/toastr'
-
 import { AuthContext } from '../main/provedorAutenticacao'
-
 class Login extends React.Component {
 
     state = {
@@ -39,16 +34,12 @@ class Login extends React.Component {
         })
     }
 
-
-
     prepareCadastrar = () => {
         this.props.history.push("/cadastro-usuarios")
     }
 
     render() {
-
         return (
-
             <div className='col-md-6' style={{ position: 'relative', left: '300px' }}>
                 <div className='bs-docs-section'>
                     <Card title="Login">
@@ -82,12 +73,8 @@ class Login extends React.Component {
                                                 placeholder='Password' 
                                             />
                                         </FormGroup>
-
-
                                         <div className='d-flex align-items-center'>
-
                                             <div className='mr-auto text-dark'> <small> *Preenchimento obrigatório </small></div>
-
                                             <div className='p-2'>
                                                 <button onClick={this.entrar} className='btn btn-info'>
                                                     Entrar
@@ -96,9 +83,7 @@ class Login extends React.Component {
                                                     Cadastrar
                                                 </button>
                                             </div>
-
                                         </div>
-
                                     </fieldset>
                                 </div>
                             </div>
@@ -107,11 +92,7 @@ class Login extends React.Component {
                 </div>
             </div>
         )
-
     }
-
 }
-
 Login.contextType = AuthContext
-
 export default withRouter(Login)

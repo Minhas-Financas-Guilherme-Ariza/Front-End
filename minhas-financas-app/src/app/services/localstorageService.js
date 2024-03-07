@@ -7,7 +7,6 @@ class LocalStorageService {
     static obterItem(chave){
         const item = localStorage.getItem(chave)
         return JSON.parse(item)
-
     }
 
     static removerItem(chave){
@@ -15,5 +14,4 @@ class LocalStorageService {
     }
 
 }
-
 export default LocalStorageService
