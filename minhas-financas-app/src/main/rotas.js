@@ -1,6 +1,5 @@
 import React from "react";
 import Home from "../views/home";
-
 import Login from"../views/login"
 import CadastroUsuario from"../views/cadastroUsuario"
 import ConsultaLancamentos from "../views/lancamentos/consulta-lancamentos";
@@ -8,9 +7,7 @@ import CadastroLancamentos from "../views/lancamentos/cadastro-lancamentos";
 import LandingPage from "../views/landingPage";
 
 import { Route, Switch, BrowserRouter, Redirect } from 'react-router-dom'
-
 import { AuthConsumer } from '../main/provedorAutenticacao'
-
 
 function RotaAutenticada( { component: Component, isUsuarioAutenticado,...props } ){
     return(

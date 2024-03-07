@@ -1,13 +1,7 @@
 import React from "react";
-
 import UsuarioService from "../app/services/usuarioService";
-
 import {withRouter} from 'react-router-dom'
-
 import { AuthContext } from "../main/provedorAutenticacao";
-
-import cartaoIcone from "../svgs/Cartao.svg"
-import usuarioIcone from "../svgs/Usuarios.svg"
 
 class Home extends React.Component {
 
@@ -41,7 +35,6 @@ class Home extends React.Component {
                 <p className="lead">Esse é seu sistema de finanças.</p>
                 <p className="lead">Seu saldo total atual é de R$ {this.state.saldoTotal}</p>
                 <p className="lead">Seu saldo para o mês atual é de R$ {this.state.saldoMes}</p>
-
                 <hr className="my-4"/>
                     <p>E essa é sua área administrativa, utilize um dos menus ou botões abaixo para navegar pelo sistema.</p>
                     <p className="lead">
@@ -49,23 +42,20 @@ class Home extends React.Component {
                         className="btn btn-secondary btn-lg" 
                         href="/cadastro-usuarios" 
                         role="button">
-                        <img src={usuarioIcone} alt="Ícone usuário"/>
+                        <img src="/icons/Usuarios.svg" alt="Ícone usuário"/>
                         Cadastrar Usuário
                         </a>
                         <a 
                         className="btn btn-info btn-lg" 
                         href="/cadastro-lancamentos" 
                         role="button">
-                        <img src={cartaoIcone} alt="Ícone cartão"/>
+                        <img src="/icons/Cartao.svg" alt="Ícone cartão"/>
                         Cadastrar Lançamento
                         </a>
                     </p>
             </div>
         )
     }
-
 }
-
 Home.contextType = AuthContext
-
 export default withRouter( Home )

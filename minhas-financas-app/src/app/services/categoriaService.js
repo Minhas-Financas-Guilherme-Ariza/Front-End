@@ -13,5 +13,4 @@ export default class CategoriaService extends ApiService{
     salvar(categoria){
         return this.post("", categoria)
     }
-
 }

@@ -10,7 +10,6 @@ export default class LancamentoService extends ApiService{
     obterListaMeses(){
         return [
             {label: 'Selecione...', value: ''},
-
             {label: 'Janeiro', value: 1},
             {label: 'Fevereiro', value: 2},
             {label: 'Março', value: 3},
@@ -23,20 +22,16 @@ export default class LancamentoService extends ApiService{
             {label: 'Outubro', value: 10},
             {label: 'Novembro', value: 11},
             {label: 'Dezembro', value: 12},
-
         ]
     }
 
     obterListaTipos(){
         return [
             {label: 'Selecione...', value:''},
-
             {label: 'Despesa', value:'DESPESA'},
             {label: 'Receita', value:'RECEITA'},
-
         ]
     }
-    
 
     obterPorId(id){
         return this.get(`/${id}`)
@@ -108,5 +103,4 @@ export default class LancamentoService extends ApiService{
     deletar(id){
         return this.delete(`/${id}`)
     }
-
 }

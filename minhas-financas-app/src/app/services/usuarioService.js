@@ -33,6 +33,7 @@ class UsuarioService extends ApiService{
             erros.push('Informe um Email válido.')
 
         }
+        
         if(!usuario.senha || !usuario.senhaRepeticao){
             erros.push('Digite a senha 2x.')
         }else if( usuario.senha !== usuario.senhaRepeticao){
@@ -42,9 +43,6 @@ class UsuarioService extends ApiService{
         if(erros && erros.length > 0 ){
             throw new ErroValidacao(erros)
         }
-
     }
-
 }
-
 export default UsuarioService

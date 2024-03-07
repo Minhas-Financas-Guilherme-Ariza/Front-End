@@ -9,7 +9,6 @@ export default class CsvService extends ApiService{
     upload(file){
         return this.post("/upload", file)
     }
-
     
     download(lancamentoFiltro){
         let params = "";
@@ -37,5 +36,4 @@ export default class CsvService extends ApiService{
         console.log(`localhost:8080/api/arquivo/download?${params}`)
         return this.get(`/download?${params}`)
     }
-
 }

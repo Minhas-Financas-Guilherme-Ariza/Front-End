@@ -2,7 +2,6 @@ import React from "react";
 import NavBarItem from "./navbarItem";
 import { AuthConsumer } from "../main/provedorAutenticacao";
 
-
 function NavBar(props) {
 
     return (
@@ -35,4 +34,3 @@ export default () => (
         )}
     </AuthConsumer>
 )
-

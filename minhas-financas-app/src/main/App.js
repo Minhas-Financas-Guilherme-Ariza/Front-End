@@ -1,5 +1,4 @@
 import React from 'react'
-
 import Rotas from './rotas'
 import NavBar from '../components/navbar'
 import 'toastr/build/toastr.min.js'
@@ -18,7 +17,6 @@ import {PrimeReactProvider} from 'primereact/api'
 class App extends React.Component {
 
   render() {
-
     return (
       <PrimeReactProvider>
         <ProvedorAutenticacao>
@@ -28,10 +26,7 @@ class App extends React.Component {
           </div>
         </ProvedorAutenticacao>
       </PrimeReactProvider>
-
     )
   }
-
 }
-
 export default App
