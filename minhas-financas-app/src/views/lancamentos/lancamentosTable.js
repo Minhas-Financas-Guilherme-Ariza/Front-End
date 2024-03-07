@@ -11,6 +11,13 @@ export default props => {
                 <td>{lancamento.tipo}</td>
                 <td>{lancamento.mes}</td>
                 <td>{lancamento.status}</td>
+                {lancamento.categoria ?
+                    <td>
+                        {lancamento.categoria.descricao}
+                    </td>
+                    :
+                    <td>Sem categoria</td>
+                }
                 <td>
                     <button title="Efetivar"
                             disabled={lancamento.status !== 'PENDENTE'}
@@ -51,6 +58,7 @@ export default props => {
                 <th scope="col">Tipo</th>
                 <th scope="col">Mês</th>
                 <th scope="col">Situação</th>
+                <th scope="col">Categoria</th>
                 <th scope="col">Ações</th>
             </thead>
             <tbody>
