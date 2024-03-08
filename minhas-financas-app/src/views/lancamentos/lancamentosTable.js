@@ -13,7 +13,7 @@ export default props => {
                 <td>{lancamento.status}</td>
                 {lancamento.categoria ?
                     <td>
-                        {lancamento.categoria.descricao}
+                        <span class="badge rounded-pill bg-success text-light">{lancamento.categoria.descricao}</span>
                     </td>
                     :
                     <td>Sem categoria</td>
