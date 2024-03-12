@@ -18,7 +18,6 @@ import CategoriaService from "../../app/services/categoriaService";
 import CsvService from "../../app/services/csvService";
 import { obterListaMeses, obterListaTipos } from "../../app/services/obterListasDefault"
 
-
 function ConsultaLancamentos(props) {
     const [ano, setAno] = useState('');
     const [mes, setMes] = useState('');
@@ -102,8 +101,6 @@ function ConsultaLancamentos(props) {
     const abrirCadastrarCategoria = () => {
         setShowCadastrarCategoriaDialog(true);
     };
-
-  
 
     const deletar = () => {
         service

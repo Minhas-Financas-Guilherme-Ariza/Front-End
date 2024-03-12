@@ -6,7 +6,6 @@ import UsuarioService from '../app/services/usuarioService'
 import { mensagemErro, mensagemSucesso } from '../components/toastr'
 
 function CadastroUsuario (props) {
-
     const [nome, setNome] = useState("")
     const [email, setEmail] = useState("")
     const [senha, setSenha] = useState("")

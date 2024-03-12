@@ -237,5 +237,4 @@ function CadastroLancamentos(props) {
         </Card>
     );
 }
-
 export default withRouter(CadastroLancamentos);
