@@ -33,7 +33,6 @@ export default class CsvService extends ApiService{
         if(lancamentoFiltro.categoria){
             params = `${params}&id_categoria=${lancamentoFiltro.categoria}`
         }
-        console.log(`localhost:8080/api/arquivo/download?${params}`)
         return this.get(`/download?${params}`)
     }
 }

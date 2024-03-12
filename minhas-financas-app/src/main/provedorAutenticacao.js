@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 
 import AuthService from "../app/services/authService";
 import jwt from 'jsonwebtoken'
@@ -8,66 +8,59 @@ export const AuthConsumer = AuthContext.Consumer
 
 const AuthProvider = AuthContext.Provider
 
-class ProvedorAutenticacao extends React.Component{
+const ProvedorAutenticacao = ({ children }) => {
+    const [usuarioAutenticado, setUsuarioAutenticado] = useState(null);
+    const [isAutenticado, setIsAutenticado] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
 
-    state = {
-        usuarioAutenticado: null,
-        isAutenticado: false,
-        isLoading: true
-    }
-
-    iniciarSessao = (tokenDTO) => {
-        const token = tokenDTO.token
-        const claims = jwt.decode(token)
+    const iniciarSessao = (tokenDTO) => {
+        const token = tokenDTO.token;
+        const claims = jwt.decode(token);
         const usuario = {
             id: claims.userid,
             nome: claims.nome
-        }
+        };
         AuthService.logar(usuario, token);
-        this.setState({ isAutenticado: true, usuarioAutenticado: usuario })
-    }
+        setIsAutenticado(true);
+        setUsuarioAutenticado(usuario);
+    };
 
-    encerrarSessao = () => {
+    const encerrarSessao = () => {
         AuthService.removerUsuarioAutenticado();
-        this.setState({ isAutenticado: false, usuarioAutenticado: null})
+        setIsAutenticado(false);
+        setUsuarioAutenticado(null);
+    };
+
+    useEffect(() => {
+        const carregarUsuario = async () => {
+            const isAutenticado = AuthService.isUsuarioAutenticado();
+            if (isAutenticado) {
+                const usuario = await AuthService.refreshSession();
+                setIsAutenticado(true);
+                setUsuarioAutenticado(usuario);
+            }
+            setIsLoading(false);
+        };
+
+        carregarUsuario();
+    }, []);
+
+    if (isLoading) {
+        return null;
     }
 
-    async componentDidMount(){
-        const isAutenticado = AuthService.isUsuarioAutenticado()
-        if(isAutenticado){
-            const usuario = await AuthService.refreshSession()
-            this.setState({
-                isAutenticado: true,
-                usuarioAutenticado: usuario,
-                isLoading: false
-            })
-        }else{
-            this.setState( previousState => {
-                return {
-                    ...previousState,
-                    isLoading: false
-                }
-            })
-        }
-    }
+    const contexto = {
+        usuarioAutenticado: usuarioAutenticado,
+        isAutenticado: isAutenticado,
+        iniciarSessao: iniciarSessao,
+        encerrarSessao: encerrarSessao
+    };
 
-    render(){
-        if(this.state.isLoading){
-            return null;
-        }
+    return (
+        <AuthProvider value={contexto}>
+            {children}
+        </AuthProvider>
+    );
+};
 
-        const contexto = {
-            usuarioAutenticado: this.state.usuarioAutenticado,
-            isAutenticado: this.state.isAutenticado,
-            iniciarSessao: this.iniciarSessao,
-            encerrarSessao: this.encerrarSessao
-        }
-
-        return(
-            <AuthProvider value={contexto} >
-                {this.props.children}
-            </AuthProvider>
-        )
-    }
-}
 export default ProvedorAutenticacao;

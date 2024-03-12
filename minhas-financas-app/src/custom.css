@@ -340,3 +340,7 @@ pre {
     height: 3rem !important;
     width: 100%;
 }
+
+.container{
+    min-width: 70% !important;
+}

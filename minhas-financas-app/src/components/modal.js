@@ -1,8 +1,7 @@
 import React from 'react';
 
-export default (props => {
-
-    return (
+function Modal(props) {
+    return(
         <div class="modal">
             <div class="modal-dialog" role="document">
                 <div class="modal-content">
@@ -23,4 +22,4 @@ export default (props => {
             </div>
         </div>
     )
-})
+}export default Modal
