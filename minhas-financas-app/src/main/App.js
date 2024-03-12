@@ -14,9 +14,7 @@ import 'primeicons/primeicons.css'
 
 import {PrimeReactProvider} from 'primereact/api'
 
-class App extends React.Component {
-
-  render() {
+function App () {
     return (
       <PrimeReactProvider>
         <ProvedorAutenticacao>
@@ -27,6 +25,5 @@ class App extends React.Component {
         </ProvedorAutenticacao>
       </PrimeReactProvider>
     )
-  }
 }
 export default App
