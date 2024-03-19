@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { withRouter } from "react-router-dom";
 import Card from "../../components/card";
 import FormGroup from "../../components/form-group";
@@ -8,53 +8,54 @@ import * as messages from '../../components/toastr'
 import LocalStorageService from "../../app/services/localstorageService";
 import LancamentoService from "../../app/services/lancamentoService";
 import CategoriaService from "../../app/services/categoriaService";
+import { obterListaMeses, obterListaTipos } from "../../app/services/obterListasDefault"
 
-class CadastroLancamentos extends React.Component {
+function CadastroLancamentos(props) {
+    const [id, setId] = useState(null);
+    const [descricao, setDescricao] = useState('');
+    const [valor, setValor] = useState('');
+    const [mes, setMes] = useState('');
+    const [ano, setAno] = useState('');
+    const [tipo, setTipo] = useState('');
+    const [status, setStatus] = useState('');
+    const [categoria, setCategoria] = useState({});
+    const [usuario, setUsuario] = useState(null);
+    const [atualizando, setAtualizando] = useState(false);
+    const [categorias, setCategorias] = useState([]);
 
-    state = {
-        id: null,
-        descricao: '',
-        valor: '',
-        mes: '',
-        ano: '',
-        tipo: '',
-        status: '',
-        categoria: {},
-        usuario: null,
-        atualizando: false,
-        categorias: []
-    }
+    const service = new LancamentoService();
+    const serviceCategoria = new CategoriaService();
 
-    constructor() {
-        super()
-        this.service = new LancamentoService()
-        this.serviceCategoria = new CategoriaService()
-    }
-
-    componentDidMount(){
-        const params = this.props.match.params
-        if(params.id){
-            this.service
-                .obterPorId(params.id)
+    useEffect(() => {
+        const params = props.match.params;
+        if (params.id) {
+            service.obterPorId(params.id)
                 .then(response => {
-                    this.setState({...response.data, atualizando: true})
+                    setId(response.data.id);
+                    setDescricao(response.data.descricao);
+                    setValor(response.data.valor);
+                    setMes(response.data.mes);
+                    setAno(response.data.ano);
+                    setTipo(response.data.tipo);
+                    setUsuario(response.data.usuario);
+                    setStatus(response.data.status);
+                    setCategoria(response.data.categoria);
+                    setAtualizando(true);
                 }).catch(error => {
-                    messages.mensagemErro(error.response.data)
-                })
+                    messages.mensagemErro(error.response.data);
+                });
         }
 
-        this.serviceCategoria
-        .obterTodasCategorias()
-        .then(response => {
-            this.setState({ categorias: response.data })
-        }).catch(error => {
-            messages.mensagemErro(error.response.data)
-        })
-    }
+        serviceCategoria.obterTodasCategorias()
+            .then(response => {
+                setCategorias(response.data);
+            }).catch(error => {
+                messages.mensagemErro(error.response.data);
+            });
+    }, []);
 
-    submit = () => {
-        const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
-        const { descricao, valor, mes, ano, tipo, categoria } = this.state
+    const submit = () => {
+        const usuarioLogado = LocalStorageService.obterItem('_usuario_logado');
         const lancamento = {
             descricao,
             valor,
@@ -63,30 +64,27 @@ class CadastroLancamentos extends React.Component {
             tipo,
             usuario: usuarioLogado.id,
             categoria
-        }
+        };
 
         try {
-            this.service.validar(lancamento)
+            service.validar(lancamento);
         }
         catch (erro) {
-            const mensagens = erro.mensagens
-            mensagens.forEach(msg => messages.mensagemErro(msg))
-            return false
+            const mensagens = erro.mensagens;
+            mensagens.forEach(msg => messages.mensagemErro(msg));
+            return false;
         }
 
-        this.service
-            .salvar(lancamento)
+        service.salvar(lancamento)
             .then(() => {
-                this.props.history.push('/consulta-lancamentos')
-                messages.mensagemSucesso('Lançamento cadastrado com sucesso!')
+                props.history.push('/consulta-lancamentos');
+                messages.mensagemSucesso('Lançamento cadastrado com sucesso!');
             }).catch(error => {
-                messages.mensagemErro(error.response.data)
-            })
-        
-    }
+                messages.mensagemErro(error.response.data);
+            });
+    };
 
-    atualizar = () => {
-        const { descricao, valor, mes, ano, tipo, id, usuario, status, categoria } = this.state
+    const atualizar = () => {
         const lancamento = {
             descricao,
             valor,
@@ -97,129 +95,146 @@ class CadastroLancamentos extends React.Component {
             usuario,
             status,
             categoria
-           
-        }
+        };
 
-        this.service
-            .atualizar(lancamento)
+        service.atualizar(lancamento)
             .then(() => {
-                this.props.history.push('/consulta-lancamentos')
-                messages.mensagemSucesso('Lançamento cadastrado com sucesso!')
+                props.history.push('/consulta-lancamentos');
+                messages.mensagemSucesso('Lançamento cadastrado com sucesso!');
             }).catch(error => {
-                messages.mensagemErro(error.response.data)
-            })
-    }
+                messages.mensagemErro(error.response.data);
+            });
+    };
 
-    handleChange = (event) => {
-        const value = event.target.value
-        const name = event.target.name
-        this.setState({ [name]: value })
-    }
+    const handleChange = (event) => {
+        const { name, value } = event.target;
+        switch (name) {
+            case "descricao":
+                setDescricao(value);
+                break;
+            case "valor":
+                setValor(value);
+                break;
+            case "mes":
+                setMes(value);
+                break;
+            case "ano":
+                setAno(value);
+                break;
+            case "tipo":
+                setTipo(value);
+                break;
+            case "categoria":
+                setCategoria(value);
+                break;
+            default:
+                break;
+        }
+    };
 
-    render(){
-        const tipos = this.service.obterListaTipos()
-        const meses = this.service.obterListaMeses()
-        let categoriasLista = []
-        categoriasLista.push({ value: null, label: "Selecione..." })
-        this.state.categorias.map((categorias) => {
-            categoriasLista.push({ value: categorias.id, label: categorias.descricao })
+    const tipos = obterListaTipos();
+    const meses = obterListaMeses();
+    let categoriasLista = [];
+    categoriasLista.push({ value: null, label: "Selecione..." });
+    categorias.map((categoria) => {
+        categoriasLista.push({ value: categoria.id, label: categoria.descricao });
+    });
 
-        })
-
-        return (
-            <Card title={this.state.atualizando ? 'Atualização de Lançamento' : 'Cadastro de Lançamento'}>
-                <div className="row">
-                    <div className="col-md-12">
-                        <FormGroup id="inputDescricao" label="Descrição: *">
-                            <input id="inputDescricao"
-                                type="text"
-                                name="descricao"
-                                className="form-control"
-                                value={this.state.descricao}
-                                onChange={this.handleChange} />
-                        </FormGroup>
-                    </div>
+    return (
+        <Card title={atualizando ? 'Atualização de Lançamento' : 'Cadastro de Lançamento'}>
+            <div className="row">
+                <div className="col-md-12">
+                    <FormGroup id="inputDescricao" label="Descrição: *">
+                        <input id="inputDescricao"
+                            type="text"
+                            name="descricao"
+                            className="form-control"
+                            value={descricao}
+                            onChange={handleChange} />
+                    </FormGroup>
                 </div>
-                <div className="row">
-                    <div className="col-md-6">
-                        <FormGroup id="inputAno" label="Ano: *">
-                            <input id="inputAno"
-                                type="text"
-                                name="ano"
-                                className="form-control"
-                                value={this.state.ano}
-                                onChange={this.handleChange} />
-                        </FormGroup>
-                    </div>
-                    <div className="col-md-6">
-                        <FormGroup id="inputMes" label="Mes: *">
-                            <SelectMenu id="inputMes"
-                                lista={meses}
-                                name="mes"
-                                value={this.state.mes}
-                                onChange={this.handleChange}
-                                className="form-control" />
-                        </FormGroup>
-                    </div>
+            </div>
+            <div className="row">
+                <div className="col-md-4">
+                    <FormGroup id="inputAno" label="Ano: *">
+                        <input id="inputAno"
+                            type="text"
+                            name="ano"
+                            className="form-control"
+                            value={ano}
+                            onChange={handleChange} />
+                    </FormGroup>
                 </div>
-                <div className="row">
-                    <div className="col-md-4">
-                        <FormGroup id="inputValor" label="Valor: *">
-                            <input
-                                id="inputValor"
-                                type="text"
-                                className="form-control"
-                                name="valor"
-                                value={this.state.valor}
-                                onChange={this.handleChange} />
-                        </FormGroup>
-                    </div>
-                    <div className="col-md-4">
-                        <FormGroup id="inputTipo" label="Tipo: *">
-                            <SelectMenu
-                                id="inputTipo"
-                                lista={tipos}
-                                className="form-control"
-                                name="tipo"
-                                value={this.state.tipo}
-                                onChange={this.handleChange} />
-                        </FormGroup>
-                    </div>
-                    <div className="col-md-4">
-                        <FormGroup id="inputStatus" label="Status: *">
-                            <input
-                                id="inputStatus"
-                                type="text"
-                                className="form-control"
-                                disabled 
-                                name="status"
-                                placeholder="PENDENTE"
-                                value={this.state.status} 
-                                onChange={this.handleChange}/>
-                        </FormGroup>
-                    </div>
-                    <div className="col-md-12">
-                        <FormGroup id="inputCategoria" label="Categoria: *">
+                <div className="col-md-4">
+                    <FormGroup id="inputMes" label="Mes: *">
+                        <SelectMenu id="inputMes"
+                            lista={meses}
+                            name="mes"
+                            value={mes}
+                            onChange={handleChange}
+                            className="form-control" />
+                    </FormGroup>
+                </div>
+                <div className="col-md-4">
+                    <FormGroup id="inputValor" label="Valor: *">
+                        <input
+                            id="inputValor"
+                            type="text"
+                            className="form-control"
+                            name="valor"
+                            value={valor}
+                            onChange={handleChange} />
+                    </FormGroup>
+                </div>
+            </div>
+            <div className="row">
+                <div className="col-md-4">
+                    <FormGroup id="inputTipo" label="Tipo: *">
                         <SelectMenu
-                                id="inputCategoria"
-                                lista={categoriasLista}
-                                className="form-control"
-                                name="categoria"
-                                value={this.state.categoria}
-                                onChange={this.handleChange} />
-                        </FormGroup>
-                    </div>
-                    <div className="container">
-                        {this.state.atualizando ?(
-                            <button onClick={this.atualizar} className="btn btn-success"> <i className="pi pi-refresh"></i> Atualizar</button>
-                        ) : (
-                            <button onClick={this.submit} className="btn btn-success"> <i className="pi pi-save"></i> Salvar</button>
-                        )}
-                        <button onClick={ e => this.props.history.push('/consulta-lancamentos')} className="btn btn-danger"> <i className="pi pi-times"></i> Cancelar</button>
-                    </div>
+                            id="inputTipo"
+                            lista={tipos}
+                            className="form-control"
+                            name="tipo"
+                            value={tipo}
+                            onChange={handleChange} />
+                    </FormGroup>
                 </div>
-            </Card>
-        )
-    }
+                <div className="col-md-4">
+                    <FormGroup id="inputStatus" label="Status: *">
+                        <input
+                            id="inputStatus"
+                            type="text"
+                            className="form-control"
+                            disabled
+                            name="status"
+                            placeholder="PENDENTE"
+                            value={status}
+                            onChange={handleChange} />
+                    </FormGroup>
+                </div>
+                <div className="col-md-4">
+                    <FormGroup id="inputCategoria" label="Categoria: *">
+                        <SelectMenu
+                            id="inputCategoria"
+                            lista={categoriasLista}
+                            className="form-control"
+                            name="categoria"
+                            value={categoria}
+                            onChange={handleChange} />
+                    </FormGroup>
+                </div>
+                
+                <hr/>
+                <div className="container-fluid">
+                    <button onClick={e => props.history.push('/consulta-lancamentos')} className="btn btn-secondary"> <i className="pi pi-trash"></i> Cancelar</button>
+                    {atualizando ? (
+                        <button onClick={atualizar} className="btn btn-info "> <img src="/icons/Update.svg" alt="Atualizar"/> Atualizar</button>
+                    ) : (
+                        <button onClick={submit} className="btn btn-info"> <img src="/icons/XBranco.svg" alt="X branco" />  Salvar</button>
+                    )}
+                </div>
+            </div>
+        </Card>
+    );
 }
-export default withRouter(CadastroLancamentos)
+export default withRouter(CadastroLancamentos);
