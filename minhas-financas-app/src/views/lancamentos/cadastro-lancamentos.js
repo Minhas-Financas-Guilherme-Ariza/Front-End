@@ -12,6 +12,10 @@ import CategoriaService from "../../app/services/categoriaService";
 import { obterListaMeses, obterListaTipos } from "../../app/services/obterListasDefault"
 import Mapa from "../../arcGIS/Mapa"
 
+import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
+import Graphic from "@arcgis/core/Graphic"
+import Point from "@arcgis/core/geometry/Point";
+
 function CadastroLancamentos(props) {
     const [id, setId] = useState(null);
     const [descricao, setDescricao] = useState('');
@@ -27,6 +31,7 @@ function CadastroLancamentos(props) {
     const [latitude, setLatitude] = useState('');
     const [longitude, setLongitude] = useState('');
     const[showMapDialog, setShowMapDialog] = useState(false);
+    const [a, setA] = useState(null);
 
 
     const service = new LancamentoService();
@@ -48,7 +53,6 @@ function CadastroLancamentos(props) {
                     setCategoria(response.data.categoria);
                     setLatitude(response.data.latitude);
                     setLongitude(response.data.longitude);
-                    console.log(response.data);
                     setAtualizando(true);
                 }).catch(error => {
                     messages.mensagemErro(error.response.data);
@@ -62,8 +66,47 @@ function CadastroLancamentos(props) {
                 messages.mensagemErro(error.response.data);
             });
     }, []);
+    
 
-    const submit = () => {
+    const submitGdb = (idGerado) => {
+        
+        const layer = new FeatureLayer({
+        url: "https://services3.arcgis.com/cS4GcXNpyMgMVA4J/ArcGIS/rest/services/MapGuilhermeAriza/FeatureServer/0"
+        })
+        const usuarioLogado = LocalStorageService.obterItem('_usuario_logado');
+        const attributes = {
+            "SHAPE@XY": (parseFloat(longitude), parseFloat(latitude)),
+            "valor": valor,
+            "id_usuario": usuarioLogado.id,
+            "mes": mes,
+            "ano": ano,
+            "descricao": descricao,
+            "tipo": tipo,
+            "status": "PENDENTE",
+            "data_cadastro": new Date(),
+            "id": idGerado,
+            "latitude": latitude,
+            "longitude": longitude,
+            "descricao_categoria": categorias[categoria].descricao
+        }
+
+        var point = new Point({
+            longitude: longitude,
+            latitude: latitude
+        })
+
+        const addFeature =  new Graphic({
+            geometry: point,
+            attributes: attributes
+        })
+        
+        layer.applyEdits({
+            addFeatures: [addFeature]
+        })
+    }
+    
+
+    const submit =() => {
         const usuarioLogado = LocalStorageService.obterItem('_usuario_logado');
         const lancamento = {
             descricao,
@@ -87,14 +130,19 @@ function CadastroLancamentos(props) {
         }
 
         service.salvar(lancamento)
-            .then(() => {
-                console.log(lancamento)
+            .then(response => {
+                submitGdb(response.data.id)
                 props.history.push('/consulta-lancamentos');
                 messages.mensagemSucesso('Lançamento cadastrado com sucesso!');
             }).catch(error => {
                 messages.mensagemErro(error.response.data);
-            });
-    };
+            })
+    }
+    
+
+    const submitGdbPostgres = () => {
+        submit()
+    }
 
     const atualizar = () => {
         const lancamento = {
@@ -302,7 +350,7 @@ function CadastroLancamentos(props) {
                     {atualizando ? (
                         <button onClick={atualizar} className="btn btn-info "> <img src="/icons/Update.svg" alt="Atualizar"/> Atualizar</button>
                     ) : (
-                        <button onClick={submit} className="btn btn-info"> <img src="/icons/XBranco.svg" alt="X branco" />  Salvar</button>
+                        <button onClick={submitGdbPostgres} className="btn btn-info"> <img src="/icons/XBranco.svg" alt="X branco" />  Salvar</button>
                     )}
                 </div>
             </div>

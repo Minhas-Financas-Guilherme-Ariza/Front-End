@@ -6,8 +6,6 @@ import WebMap from "@arcgis/core/WebMap";
 import esriConfig from "@arcgis/core/config";
 import MapView from "@arcgis/core/views/MapView"
 import Graphic from "@arcgis/core/Graphic"
-import { addFeatures } from '@esri/arcgis-rest-feature-service';
-
 export default function Mapa({cadastrando, enviarValor}) {
 
     useEffect(

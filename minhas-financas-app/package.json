@@ -5,6 +5,7 @@
   "homepage": ".",
   "dependencies": {
     "@arcgis/core": "4.20.2",
+    "@esri/arcgis-rest-request": "^4.2.0",
     "axios": "^1.6.7",
     "bootswatch": "^4.3.1",
     "classnames": "^2.2.6",
