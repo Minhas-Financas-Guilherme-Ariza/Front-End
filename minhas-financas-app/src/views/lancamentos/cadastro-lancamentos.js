@@ -4,11 +4,13 @@ import Card from "../../components/card";
 import FormGroup from "../../components/form-group";
 import SelectMenu from "../../components/selectMenu";
 import * as messages from '../../components/toastr'
+import { Dialog } from 'primereact/dialog'
 
 import LocalStorageService from "../../app/services/localstorageService";
 import LancamentoService from "../../app/services/lancamentoService";
 import CategoriaService from "../../app/services/categoriaService";
 import { obterListaMeses, obterListaTipos } from "../../app/services/obterListasDefault"
+import Mapa from "../../arcGIS/Mapa"
 
 function CadastroLancamentos(props) {
     const [id, setId] = useState(null);
@@ -22,6 +24,10 @@ function CadastroLancamentos(props) {
     const [usuario, setUsuario] = useState(null);
     const [atualizando, setAtualizando] = useState(false);
     const [categorias, setCategorias] = useState([]);
+    const [latitude, setLatitude] = useState('');
+    const [longitude, setLongitude] = useState('');
+    const[showMapDialog, setShowMapDialog] = useState(false);
+
 
     const service = new LancamentoService();
     const serviceCategoria = new CategoriaService();
@@ -40,6 +46,9 @@ function CadastroLancamentos(props) {
                     setUsuario(response.data.usuario);
                     setStatus(response.data.status);
                     setCategoria(response.data.categoria);
+                    setLatitude(response.data.latitude);
+                    setLongitude(response.data.longitude);
+                    console.log(response.data);
                     setAtualizando(true);
                 }).catch(error => {
                     messages.mensagemErro(error.response.data);
@@ -63,8 +72,10 @@ function CadastroLancamentos(props) {
             ano,
             tipo,
             usuario: usuarioLogado.id,
-            categoria
-        };
+            categoria, 
+            longitude,
+            latitude
+        }
 
         try {
             service.validar(lancamento);
@@ -77,6 +88,7 @@ function CadastroLancamentos(props) {
 
         service.salvar(lancamento)
             .then(() => {
+                console.log(lancamento)
                 props.history.push('/consulta-lancamentos');
                 messages.mensagemSucesso('Lançamento cadastrado com sucesso!');
             }).catch(error => {
@@ -94,9 +106,10 @@ function CadastroLancamentos(props) {
             id,
             usuario,
             status,
-            categoria
+            categoria,
+            latitude,
+            longitude
         };
-
         service.atualizar(lancamento)
             .then(() => {
                 props.history.push('/consulta-lancamentos');
@@ -127,10 +140,17 @@ function CadastroLancamentos(props) {
             case "categoria":
                 setCategoria(value);
                 break;
+            case "latitude":
+                setLatitude(value);
+                break;
+            case "longitude":
+                setLongitude(value);
+                break;
             default:
                 break;
         }
-    };
+    }
+
 
     const tipos = obterListaTipos();
     const meses = obterListaMeses();
@@ -139,6 +159,12 @@ function CadastroLancamentos(props) {
     categorias.map((categoria) => {
         categoriasLista.push({ value: categoria.id, label: categoria.descricao });
     });
+
+    const receberLatitudeLongitude = (latitudeRecebida, longitudeRecebida) => {
+        
+        setLatitude(latitudeRecebida.toString())
+        setLongitude(longitudeRecebida.toString())
+    }
 
     return (
         <Card title={atualizando ? 'Atualização de Lançamento' : 'Cadastro de Lançamento'}>
@@ -153,8 +179,6 @@ function CadastroLancamentos(props) {
                             onChange={handleChange} />
                     </FormGroup>
                 </div>
-            </div>
-            <div className="row">
                 <div className="col-md-4">
                     <FormGroup id="inputAno" label="Ano: *">
                         <input id="inputAno"
@@ -186,8 +210,6 @@ function CadastroLancamentos(props) {
                             onChange={handleChange} />
                     </FormGroup>
                 </div>
-            </div>
-            <div className="row">
                 <div className="col-md-4">
                     <FormGroup id="inputTipo" label="Tipo: *">
                         <SelectMenu
@@ -223,6 +245,56 @@ function CadastroLancamentos(props) {
                             onChange={handleChange} />
                     </FormGroup>
                 </div>
+
+                <div className="col-md-4">
+                    <FormGroup id="inputLatitude" label="Latitude: ">
+                        <input
+                            id="inputLatitude"
+                            type="text"
+                            className="form-control"
+                            disabled
+                            name="latitude"
+                            placeholder={latitude}
+                            value={latitude}
+                            onChange={handleChange} 
+                            />
+                    </FormGroup>
+                </div>
+
+                <div className="col-md-4">
+                    <FormGroup id="inputLongitude" label="Longitude: ">
+                        <input
+                            id="inputLongitude"
+                            type="text"
+                            className="form-control"
+                            disabled
+                            name="longitude"
+                            placeholder={longitude}
+                            value={longitude}
+                            onChange={handleChange} 
+                            readOnly/>
+                    </FormGroup>
+                </div>
+
+                <div className="col-md-4">
+                    <FormGroup >
+                        <button onClick={() => setShowMapDialog(true)} className="form-control btn btn-outline-secondary">
+                            <img src="/icons/Map.svg" alt="Mapa" className="mr-2"/>
+                            Abrir o mapa
+
+                        </button>
+                    </FormGroup>
+                    <Dialog
+                        header="Clique em algum lugar no mapa"
+                        visible={showMapDialog}
+                        style={{ width: '50vw' , height: '50vh' }}
+                        onHide={() => setShowMapDialog(false)}>
+
+                        <Mapa enviarValor={receberLatitudeLongitude} cadastrando={true}/>
+
+                    </Dialog>
+
+                </div>
                 
                 <hr/>
                 <div className="container-fluid">
@@ -237,5 +309,4 @@ function CadastroLancamentos(props) {
         </Card>
     );
 }
-
 export default withRouter(CadastroLancamentos);

@@ -18,6 +18,8 @@ import CategoriaService from "../../app/services/categoriaService";
 import CsvService from "../../app/services/csvService";
 import { obterListaMeses, obterListaTipos } from "../../app/services/obterListasDefault"
 
+import Mapa from "../../arcGIS/Mapa"
+
 
 function ConsultaLancamentos(props) {
     const [ano, setAno] = useState('');
@@ -41,6 +43,7 @@ function ConsultaLancamentos(props) {
     const [isLoadingDownload, setIsLoadingDownload] = useState(false);
     const [isLoadingUpload, setIsLoadingUpload] = useState(false);
     const [showSizeError, setShowSizeError] = useState(false);
+    const [showMapDialog, setShowMapDialog] = useState(false);
 
     const service = new LancamentoService();
     const serviceCategoria = new CategoriaService();
@@ -102,8 +105,6 @@ function ConsultaLancamentos(props) {
     const abrirCadastrarCategoria = () => {
         setShowCadastrarCategoriaDialog(true);
     };
-
-  
 
     const deletar = () => {
         service
@@ -374,6 +375,23 @@ function ConsultaLancamentos(props) {
                             }
                         </div>
                     </Dialog>
+                    
+                    <button onClick={() => setShowMapDialog(true)} className="btn border border-secondary d-flex align-items-center justify-content-center mx-auto m-0">
+                        <img src="/icons/Map.svg" alt="Mapa" className="mr-2"/>
+                        Visualizar lançamentos no mapa
+                    </button>
+                    <Dialog
+                        header="Lançamentos realizados"
+                        visible={showMapDialog}
+                        style={{ width: '50vw', height: '50vh' }}
+                        onHide={() => setShowMapDialog(false)}
+                        >
+
+                        <Mapa cadastrando={false}/>
+
+                    </Dialog>
+
+                    <hr style={{ width: '100%', margin: '0' }} />
                 </div>
             </div>
             <div className="row">
