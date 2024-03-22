@@ -6,7 +6,10 @@ import WebMap from "@arcgis/core/WebMap";
 import esriConfig from "@arcgis/core/config";
 import MapView from "@arcgis/core/views/MapView"
 import Graphic from "@arcgis/core/Graphic"
-export default function Mapa({cadastrando, enviarValor}) {
+import * as messages from '../components/toastr'
+import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
+
+export default function Mapa({cadastrando, enviarValor, defExpressionMapaFiltro}) {
 
     useEffect(
         () => {
@@ -16,7 +19,7 @@ export default function Mapa({cadastrando, enviarValor}) {
                 portalItem: {
                     id: "199b327fd4cf4e49b50ff27dc856f521"
                 }
-            });
+            })
         
             const view = new MapView({
                 container: "viewDiv",
@@ -60,13 +63,22 @@ export default function Mapa({cadastrando, enviarValor}) {
 
             const enviarLatitudeLongitude = (latitude, longitude) => {
                 enviarValor(latitude, longitude);
-            };
-                    
+            }
+
+            view.when(() => {
+                if (defExpressionMapaFiltro) {
+                    const layer = webmap.layers.items[0]
+                    layer.definitionExpression = defExpressionMapaFiltro;
+                    console.log(webmap.layers.items)
+                    console.log("Filtro aplicado com sucesso!");
+                }
+            }).then(() => {})
+
+            messages.mensagemSucesso('Mapa carregado com sucesso!');
         },
         []
-
-       
     )
+    
     return (
         
         <div id="viewDiv" style={{

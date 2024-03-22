@@ -30,9 +30,7 @@ function CadastroLancamentos(props) {
     const [categorias, setCategorias] = useState([]);
     const [latitude, setLatitude] = useState('');
     const [longitude, setLongitude] = useState('');
-    const[showMapDialog, setShowMapDialog] = useState(false);
-    const [a, setA] = useState(null);
-
+    const [showMapDialog, setShowMapDialog] = useState(false);
 
     const service = new LancamentoService();
     const serviceCategoria = new CategoriaService();
@@ -66,13 +64,14 @@ function CadastroLancamentos(props) {
                 messages.mensagemErro(error.response.data);
             });
     }, []);
-    
+
 
     const submitGdb = (idGerado) => {
-        
+
         const layer = new FeatureLayer({
-        url: "https://services3.arcgis.com/cS4GcXNpyMgMVA4J/ArcGIS/rest/services/MapGuilhermeAriza/FeatureServer/0"
+            url: "https://services3.arcgis.com/cS4GcXNpyMgMVA4J/ArcGIS/rest/services/MapGuilhermeAriza/FeatureServer/0",
         })
+
         const usuarioLogado = LocalStorageService.obterItem('_usuario_logado');
         const attributes = {
             "SHAPE@XY": (parseFloat(longitude), parseFloat(latitude)),
@@ -95,18 +94,18 @@ function CadastroLancamentos(props) {
             latitude: latitude
         })
 
-        const addFeature =  new Graphic({
+        const addFeature = new Graphic({
             geometry: point,
             attributes: attributes
         })
-        
+
         layer.applyEdits({
             addFeatures: [addFeature]
         })
     }
-    
 
-    const submit =() => {
+
+    const submit = () => {
         const usuarioLogado = LocalStorageService.obterItem('_usuario_logado');
         const lancamento = {
             descricao,
@@ -115,7 +114,7 @@ function CadastroLancamentos(props) {
             ano,
             tipo,
             usuario: usuarioLogado.id,
-            categoria, 
+            categoria,
             longitude,
             latitude
         }
@@ -138,11 +137,7 @@ function CadastroLancamentos(props) {
                 messages.mensagemErro(error.response.data);
             })
     }
-    
 
-    const submitGdbPostgres = () => {
-        submit()
-    }
 
     const atualizar = () => {
         const lancamento = {
@@ -209,7 +204,7 @@ function CadastroLancamentos(props) {
     });
 
     const receberLatitudeLongitude = (latitudeRecebida, longitudeRecebida) => {
-        
+
         setLatitude(latitudeRecebida.toString())
         setLongitude(longitudeRecebida.toString())
     }
@@ -302,10 +297,9 @@ function CadastroLancamentos(props) {
                             className="form-control"
                             disabled
                             name="latitude"
-                            placeholder={latitude}
-                            value={latitude}
-                            onChange={handleChange} 
-                            />
+                            value={longitude || ''}
+                            onChange={handleChange}
+                        />
                     </FormGroup>
                 </div>
 
@@ -317,17 +311,16 @@ function CadastroLancamentos(props) {
                             className="form-control"
                             disabled
                             name="longitude"
-                            placeholder={longitude}
-                            value={longitude}
-                            onChange={handleChange} 
-                            readOnly/>
+                            value={longitude || ''}
+                            onChange={handleChange}
+                            readOnly />
                     </FormGroup>
                 </div>
 
                 <div className="col-md-4">
                     <FormGroup >
                         <button onClick={() => setShowMapDialog(true)} className="form-control btn btn-outline-secondary">
-                            <img src="/icons/Map.svg" alt="Mapa" className="mr-2"/>
+                            <img src="/icons/Map.svg" alt="Mapa" className="mr-2" />
                             Abrir o mapa
 
                         </button>
@@ -335,22 +328,22 @@ function CadastroLancamentos(props) {
                     <Dialog
                         header="Clique em algum lugar no mapa"
                         visible={showMapDialog}
-                        style={{ width: '50vw' , height: '50vh' }}
+                        style={{ width: '50vw', height: '50vh' }}
                         onHide={() => setShowMapDialog(false)}>
 
-                        <Mapa enviarValor={receberLatitudeLongitude} cadastrando={true}/>
+                        <Mapa enviarValor={receberLatitudeLongitude} cadastrando={true} />
 
                     </Dialog>
 
                 </div>
-                
-                <hr/>
+
+                <hr />
                 <div className="container-fluid">
                     <button onClick={e => props.history.push('/consulta-lancamentos')} className="btn btn-secondary"> <i className="pi pi-trash"></i> Cancelar</button>
                     {atualizando ? (
-                        <button onClick={atualizar} className="btn btn-info "> <img src="/icons/Update.svg" alt="Atualizar"/> Atualizar</button>
+                        <button onClick={atualizar} className="btn btn-info "> <img src="/icons/Update.svg" alt="Atualizar" /> Atualizar</button>
                     ) : (
-                        <button onClick={submitGdbPostgres} className="btn btn-info"> <img src="/icons/XBranco.svg" alt="X branco" />  Salvar</button>
+                        <button onClick={submit} className="btn btn-info"> <img src="/icons/XBranco.svg" alt="X branco" />  Salvar</button>
                     )}
                 </div>
             </div>

@@ -16,6 +16,7 @@ import ArquivoNaoSelecionado from "../../components/arquivoNaoSelecionado"
 import LancamentoService from "../../app/services/lancamentoService";
 import CategoriaService from "../../app/services/categoriaService";
 import CsvService from "../../app/services/csvService";
+import MapaService from "../../app/services/mapaService"
 import { obterListaMeses, obterListaTipos } from "../../app/services/obterListasDefault"
 
 import Mapa from "../../arcGIS/Mapa"
@@ -44,10 +45,13 @@ function ConsultaLancamentos(props) {
     const [isLoadingUpload, setIsLoadingUpload] = useState(false);
     const [showSizeError, setShowSizeError] = useState(false);
     const [showMapDialog, setShowMapDialog] = useState(false);
+    const [query, setQuery] = useState("");
+
 
     const service = new LancamentoService();
     const serviceCategoria = new CategoriaService();
     const serviceCsv = new CsvService();
+    const serviceMapa = new MapaService();
 
     useEffect(() => {
         serviceCategoria
@@ -77,7 +81,6 @@ function ConsultaLancamentos(props) {
             longitude,
             usuario: usuarioLogado.id
         };
-
         service
             .consultar(lancamentoFiltro)
             .then(resposta => {
@@ -88,6 +91,20 @@ function ConsultaLancamentos(props) {
                 setLancamentos(lista);
             }).catch(error => { });
     };
+
+    const definitionExpressionFiltroMapa = () => {
+        const usuarioLogado = LocalStorageService.obterItem('_usuario_logado');
+        const lancamentoFiltro = {
+            ano,
+            mes,
+            tipo,
+            descricao,
+            status,
+            categoria,
+            usuario: usuarioLogado.id
+        }
+        return serviceMapa.aplicarFiltroMapa(lancamentoFiltro)
+    }
 
     const editar = (id) => {
         props.history.push(`/cadastro-lancamentos/${id}`);
@@ -261,7 +278,9 @@ function ConsultaLancamentos(props) {
     categoriasLista.push({ value: null, label: "Selecione..." });
     categorias.forEach(categoriaIteracao => {
         categoriasLista.push({ value: categoriaIteracao.id, label: categoriaIteracao.descricao });
-    });
+    })
+
+    
 
     return (
         <Card title='Gerenciar Lançamentos'>
@@ -376,7 +395,7 @@ function ConsultaLancamentos(props) {
                         </div>
                     </Dialog>
                     
-                    <button onClick={() => setShowMapDialog(true)} className="btn border border-secondary d-flex align-items-center justify-content-center mx-auto m-0">
+                    <button onClick={() => setShowMapDialog(true) } className="btn border border-secondary d-flex align-items-center justify-content-center mx-auto m-0">
                         <img src="/icons/Map.svg" alt="Mapa" className="mr-2"/>
                         Visualizar lançamentos no mapa
                     </button>
@@ -387,7 +406,7 @@ function ConsultaLancamentos(props) {
                         onHide={() => setShowMapDialog(false)}
                         >
 
-                        <Mapa cadastrando={false}/>
+                        <Mapa cadastrando={false} defExpressionMapaFiltro={definitionExpressionFiltroMapa()}/>
 
                     </Dialog>
 
