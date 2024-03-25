@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react"
 import { withRouter } from "react-router-dom"
-import Card from "../../components/card";
-import FormGroup from "../../components/form-group";
-import SelectMenu from "../../components/selectMenu";
-import LancamentosTable from "./lancamentosTable";
-import LocalStorageService from "../../app/services/localstorageService";
+import Card from "../../components/card"
+import FormGroup from "../../components/form-group"
+import SelectMenu from "../../components/selectMenu"
+import LancamentosTable from "./lancamentosTable"
+import LocalStorageService from "../../app/services/localstorageService"
 import * as messages from "../../components/toastr"
 import { Dialog } from 'primereact/dialog'
 import { mensagemErro, mensagemSucesso, mensagemAlert } from '../../components/toastr'
@@ -13,63 +13,63 @@ import DownloadButtons from "../../components/downloadButtons"
 import ArquivoSelecionado from "../../components/arquivoSelecionado"
 import ArquivoNaoSelecionado from "../../components/arquivoNaoSelecionado"
 
-import LancamentoService from "../../app/services/lancamentoService";
-import CategoriaService from "../../app/services/categoriaService";
-import CsvService from "../../app/services/csvService";
+import LancamentoService from "../../app/services/lancamentoService"
+import CategoriaService from "../../app/services/categoriaService"
+import CsvService from "../../app/services/csvService"
 import MapaService from "../../app/services/mapaService"
 import { obterListaMeses, obterListaTipos } from "../../app/services/obterListasDefault"
 
 import Mapa from "../../arcGIS/Mapa"
-
+import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js"
+import Graphic from "@arcgis/core/Graphic"
+import Point from "@arcgis/core/geometry/Point"
+import axios from "axios"
 
 function ConsultaLancamentos(props) {
-    const [ano, setAno] = useState('');
-    const [mes, setMes] = useState('');
-    const [tipo, setTipo] = useState('');
-    const [descricao, setDescricao] = useState('');
-    const [status, setStatus] = useState('');
-    const [categoria, setCategoria] = useState(null);
-    const [latitude, setLatitude] = useState('');
-    const [longitude, setLongitude] = useState('');
-    const [categoriaCadastroDescricao, setCategoriaCadastroDescricao] = useState('');
-    const [showConfirmDeleteDialog, setShowConfirmDeleteDialog] = useState(false);
-    const [showUploadDialog, setShowUploadDialog] = useState(false);
-    const [showCadastrarCategoriaDialog, setShowCadastrarCategoriaDialog] = useState(false);
-    const [lancamentoDeletar, setLancamentoDeletar] = useState({});
-    const [lancamentos, setLancamentos] = useState([]);
-    const [categorias, setCategorias] = useState([]);
-    const [arquivoSelecionado, setArquivoSelecionado] = useState(null);
-    const [nomeArquivo, setNomeArquivo] = useState('');
-    const [tamanhoArquivo, setTamanhoArquivo] = useState(null);
-    const [isLoadingDownload, setIsLoadingDownload] = useState(false);
-    const [isLoadingUpload, setIsLoadingUpload] = useState(false);
-    const [showSizeError, setShowSizeError] = useState(false);
-    const [showMapDialog, setShowMapDialog] = useState(false);
-    const [query, setQuery] = useState("");
-
-
-    const service = new LancamentoService();
-    const serviceCategoria = new CategoriaService();
-    const serviceCsv = new CsvService();
-    const serviceMapa = new MapaService();
+    const [ano, setAno] = useState('')
+    const [mes, setMes] = useState('')
+    const [tipo, setTipo] = useState('')
+    const [descricao, setDescricao] = useState('')
+    const [status, setStatus] = useState('')
+    const [categoria, setCategoria] = useState(null)
+    const [latitude, setLatitude] = useState('')
+    const [longitude, setLongitude] = useState('')
+    const [categoriaCadastroDescricao, setCategoriaCadastroDescricao] = useState('')
+    const [showConfirmDeleteDialog, setShowConfirmDeleteDialog] = useState(false)
+    const [showUploadDialog, setShowUploadDialog] = useState(false)
+    const [showCadastrarCategoriaDialog, setShowCadastrarCategoriaDialog] = useState(false)
+    const [lancamentoDeletar, setLancamentoDeletar] = useState({})
+    const [lancamentos, setLancamentos] = useState([])
+    const [categorias, setCategorias] = useState([])
+    const [arquivoSelecionado, setArquivoSelecionado] = useState(null)
+    const [nomeArquivo, setNomeArquivo] = useState('')
+    const [tamanhoArquivo, setTamanhoArquivo] = useState(null)
+    const [isLoadingDownload, setIsLoadingDownload] = useState(false)
+    const [isLoadingUpload, setIsLoadingUpload] = useState(false)
+    const [showSizeError, setShowSizeError] = useState(false)
+    const [showMapDialog, setShowMapDialog] = useState(false)
+    const urlServico = "https://services3.arcgis.com/cS4GcXNpyMgMVA4J/ArcGIS/rest/services/MapGuilhermeAriza/FeatureServer/0"
+    const service = new LancamentoService()
+    const serviceCategoria = new CategoriaService()
+    const serviceCsv = new CsvService()
+    const serviceMapa = new MapaService()
 
     useEffect(() => {
         serviceCategoria
             .obterTodasCategorias()
             .then(response => {
-                setCategorias(response.data);
+                setCategorias(response.data)
             }).catch(error => {
-                messages.mensagemErro(error.response.data);
-            });
-    }, []);
+                messages.mensagemErro(error.response.data)
+            })
+    }, [])
 
     const buscar = () => {
         if (!ano) {
-            messages.mensagemErro('O preenchimento do campo ano é obrigatório.');
-            return false;
+            messages.mensagemErro('O preenchimento do campo ano é obrigatório.')
+            return false
         }
-
-        const usuarioLogado = LocalStorageService.obterItem('_usuario_logado');
+        const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
         const lancamentoFiltro = {
             ano,
             mes,
@@ -80,20 +80,20 @@ function ConsultaLancamentos(props) {
             latitude,
             longitude,
             usuario: usuarioLogado.id
-        };
+        }
         service
             .consultar(lancamentoFiltro)
             .then(resposta => {
-                const lista = resposta.data;
+                const lista = resposta.data
                 if (lista.length < 1) {
-                    messages.mensagemAlert("Nenhum resultado encontrado");
+                    messages.mensagemAlert("Nenhum resultado encontrado")
                 }
-                setLancamentos(lista);
-            }).catch(error => { });
-    };
+                setLancamentos(lista)
+            }).catch(error => { })
+    }
 
     const definitionExpressionFiltroMapa = () => {
-        const usuarioLogado = LocalStorageService.obterItem('_usuario_logado');
+        const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
         const lancamentoFiltro = {
             ano,
             mes,
@@ -106,39 +106,119 @@ function ConsultaLancamentos(props) {
         return serviceMapa.aplicarFiltroMapa(lancamentoFiltro)
     }
 
+    const alterarStatusGdb = async (id, status) => {
+        const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
+        var objectId
+        try {
+            const consultaResponse = await axios.get(`${urlServico}/query`, {
+                params: {
+                    where: `id=${id}`,
+                    returnIdsOnly: true,
+                    f: 'json'
+                },
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+            objectId = consultaResponse.data.objectIds ? consultaResponse.data.objectIds[0] : null
+        } catch (error) {
+            console.error('Erro ao fazer a solicitação:', error)
+        }
+        let featureLayer = new FeatureLayer({
+            url: urlServico,
+            objectIdField: "OBJECTID"
+        })
+        let attributes = {
+            "objectid": objectId,
+            "id": id,
+            "status": status,
+            "id_usuario": usuarioLogado.id,
+            "latitude": latitude,
+            "longitude": longitude,
+        }
+        var point = new Point({
+            longitude: longitude,
+            latitude: latitude,
+        })
+        const updateFeature = new Graphic({
+            geometry: point,
+            attributes: attributes,
+        })
+        featureLayer.applyEdits({
+            updateFeatures: [updateFeature]
+        }).then()
+    }
+    const deletarGdb = async () => {
+        var objectId
+        try {
+            const consultaResponse = await axios.get(`${urlServico}/query`, {
+                params: {
+                    where: `id=${lancamentoDeletar.id}`,
+                    returnIdsOnly: true,
+                    f: 'json'
+                },
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+    
+            objectId = consultaResponse.data.objectIds ? consultaResponse.data.objectIds[0] : null
+    
+            console.log(objectId)
+        } catch (error) {
+            console.error('Erro ao fazer a solicitação:', error)
+        }
+        let featureLayer = new FeatureLayer({
+            url: urlServico,
+            objectIdField: "OBJECTID"
+        })
+        let deleteFeature = {
+            objectId: objectId,
+            attributes: {
+                "objectid": objectId,
+            }
+        }
+        featureLayer.applyEdits({
+            deleteFeatures: [deleteFeature]
+        }).then(function (editsResult) {
+            console.log(editsResult.deleteFeatureResults)
+        })
+    }
+
     const editar = (id) => {
-        props.history.push(`/cadastro-lancamentos/${id}`);
-    };
+        props.history.push(`/cadastro-lancamentos/${id}`)
+    }
 
     const abrirConfirmacao = (lancamento) => {
-        setShowConfirmDeleteDialog(true);
-        setLancamentoDeletar(lancamento);
-    };
+        setShowConfirmDeleteDialog(true)
+        setLancamentoDeletar(lancamento)
+    }
 
     const abrirUpload = () => {
-        setShowUploadDialog(true);
-    };
+        setShowUploadDialog(true)
+    }
 
     const abrirCadastrarCategoria = () => {
-        setShowCadastrarCategoriaDialog(true);
-    };
+        setShowCadastrarCategoriaDialog(true)
+    }
 
     const deletar = () => {
         service
             .deletar(lancamentoDeletar.id)
             .then(response => {
-                const updatedLancamentos = lancamentos.filter(l => l.id !== lancamentoDeletar.id);
-                setLancamentos(updatedLancamentos);
-                setShowConfirmDeleteDialog(false);
-                mensagemSucesso('Lançamento deletado com sucesso!');
+                const updatedLancamentos = lancamentos.filter(l => l.id !== lancamentoDeletar.id)
+                setLancamentos(updatedLancamentos)
+                setShowConfirmDeleteDialog(false)
+                mensagemSucesso('Lançamento deletado com sucesso!')
             }).catch(error => {
-                messages.mensagemErro('Ocorreu um erro ao tentar deletar o Lançamento.');
-            });
-    };
+                messages.mensagemErro('Ocorreu um erro ao tentar deletar o Lançamento.')
+            })
+            deletarGdb()
+    }
 
     const preparaFormularioCadastro = () => {
-        props.history.push('/cadastro-lancamentos');
-    };
+        props.history.push('/cadastro-lancamentos')
+    }
 
     const alterarStatus = (lancamento, status) => {
         service
@@ -146,141 +226,138 @@ function ConsultaLancamentos(props) {
             .then(() => {
                 const updatedLancamentos = lancamentos.map(l => {
                     if (l.id === lancamento.id) {
-                        l.status = status;
+                        l.status = status
                     }
-                    return l;
-                });
-                setLancamentos(updatedLancamentos);
-                mensagemSucesso("Status atualizado com sucesso!");
-            }).catch(error => { });
-    };
+                    return l
+                })
+                setLancamentos(updatedLancamentos)
+                mensagemSucesso("Status atualizado com sucesso!")
+            }).catch(error => { })
+        alterarStatusGdb(lancamento.id, status)
+    }
 
     const cadastraCategoria = () => {
-        const categoriaCadastro = { descricao: categoriaCadastroDescricao };
+        const categoriaCadastro = { descricao: categoriaCadastroDescricao }
         serviceCategoria
             .salvar(categoriaCadastro)
             .then(() => {
-                mensagemSucesso('Categoria cadastrada com sucesso!');
+                mensagemSucesso('Categoria cadastrada com sucesso!')
                 serviceCategoria
                     .obterTodasCategorias()
                     .then(response => {
-                        setCategorias(response.data);
+                        setCategorias(response.data)
                     }).catch(error => {
-                        messages.mensagemErro(error.response.data);
-                    });
-                setShowCadastrarCategoriaDialog(false);
-                setCategoriaCadastroDescricao('');
+                        messages.mensagemErro(error.response.data)
+                    })
+                setShowCadastrarCategoriaDialog(false)
+                setCategoriaCadastroDescricao('')
             }).catch(error => {
-                mensagemErro(error.response.data.message);
-            });
-    };
+                mensagemErro(error.response.data.message)
+            })
+    }
 
     const formatarFileSize = (size) => {
-        if (size === 0) return '0 Bytes';
-        if (size >= 15000000) return setShowSizeError(true);
-        const constanteConversao = 1024;
-        const tamanhos = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
-        const medida = Math.floor(Math.log(size) / Math.log(constanteConversao));
-        return parseFloat((size / Math.pow(constanteConversao, medida)).toFixed(2)) + ' ' + tamanhos[medida];
-    };
+        if (size === 0) return '0 Bytes'
+        if (size >= 15000000) return setShowSizeError(true)
+        const constanteConversao = 1024
+        const tamanhos = ['Bytes', 'KB', 'MB', 'GB', 'TB']
+        const medida = Math.floor(Math.log(size) / Math.log(constanteConversao))
+        return parseFloat((size / Math.pow(constanteConversao, medida)).toFixed(2)) + ' ' + tamanhos[medida]
+    }
 
     const downloadArquivo = (content, fileName, contentType) => {
-        const a = document.createElement("a");
-        const file = new Blob([content], { type: contentType });
-        a.href = URL.createObjectURL(file);
-        a.download = fileName;
-        a.click();
-    };
+        const a = document.createElement("a")
+        const file = new Blob([content], { type: contentType })
+        a.href = URL.createObjectURL(file)
+        a.download = fileName
+        a.click()
+    }
 
     const carimboArquivo = () => {
-        const currentDate = new Date();
-        const year = currentDate.getFullYear();
-        const month = String(currentDate.getMonth() + 1).padStart(2, '0');
-        const day = String(currentDate.getDate()).padStart(2, '0');
-        const hour = String(currentDate.getHours()).padStart(2, '0');
-        const minute = String(currentDate.getMinutes()).padStart(2, '0');
-        const second = String(currentDate.getSeconds()).padStart(2, '0');
-        const dataFormatada = `${year}-${month}-${day}_${hour}-${minute}-${second}`;
-        return dataFormatada;
-    };
+        const currentDate = new Date()
+        const year = currentDate.getFullYear()
+        const month = String(currentDate.getMonth() + 1).padStart(2, '0')
+        const day = String(currentDate.getDate()).padStart(2, '0')
+        const hour = String(currentDate.getHours()).padStart(2, '0')
+        const minute = String(currentDate.getMinutes()).padStart(2, '0')
+        const second = String(currentDate.getSeconds()).padStart(2, '0')
+        const dataFormatada = `${year}-${month}-${day}_${hour}-${minute}-${second}`
+        return dataFormatada
+    }
 
     const handleArquivoSelecionado = (e) => {
-        setArquivoSelecionado(e.target.files[0]);
-        setNomeArquivo(e.target.files[0].name);
-        setTamanhoArquivo(formatarFileSize(e.target.files[0].size));
-    };
+        setArquivoSelecionado(e.target.files[0])
+        setNomeArquivo(e.target.files[0].name)
+        setTamanhoArquivo(formatarFileSize(e.target.files[0].size))
+    }
 
     const handleUploadArquivo = () => {
-        if (showSizeError) return;
-
+        if (showSizeError) return
         if (!arquivoSelecionado) {
-            mensagemErro('Nenhum arquivo selecionado');
-            return;
+            mensagemErro('Nenhum arquivo selecionado')
+            return
         }
 
-        setIsLoadingUpload(true);
-        const formData = new FormData();
-        formData.append('file', arquivoSelecionado);
-
+        setIsLoadingUpload(true)
+        const formData = new FormData()
+        formData.append('file', arquivoSelecionado)
         serviceCsv
             .upload(formData)
             .then(response => {
-                mensagemAlert('Total de linhas processadas: ' + response.data.lancamentosTotais + "\nLinhas processadas com sucesso: " + response.data.lancamentosComSucesso);
+                mensagemAlert('Total de linhas processadas: ' + response.data.lancamentosTotais + "\nLinhas processadas com sucesso: " + response.data.lancamentosComSucesso)
                 serviceCategoria
                     .obterTodasCategorias()
                     .then(response => {
-                        setCategorias(response.data);
+                        setCategorias(response.data)
                     }).catch(error => {
-                        messages.mensagemErro(error.response.data);
-                    });
+                        messages.mensagemErro(error.response.data)
+                    })
             })
             .catch(error => {
-                console.error('Erro no upload do arquivo:', error);
-                mensagemErro('Erro ao enviar arquivo. Por favor, tente novamente.');
+                console.error('Erro no upload do arquivo:', error)
+                mensagemErro('Erro ao enviar arquivo. Por favor, tente novamente.')
             }).finally(() => {
-                setIsLoadingUpload(false);
-                resetStatesUpload();
-            });
-    };
+                setIsLoadingUpload(false)
+                resetStatesUpload()
+            })
+    }
 
     const resetStatesUpload = () => {
-        setArquivoSelecionado(null);
-        setShowUploadDialog(false);
-        setShowSizeError(false);
-    };
+        setArquivoSelecionado(null)
+        setShowUploadDialog(false)
+        setShowSizeError(false)
+    }
 
     const resetaArquivoSelecionado = () => {
-        setArquivoSelecionado(null);
-        setShowSizeError(false);
-    };
+        setArquivoSelecionado(null)
+        setShowSizeError(false)
+    }
 
     const download = () => {
-        setIsLoadingDownload(true);
+        setIsLoadingDownload(true)
         const lancamentoFiltro = {
             ano,
             mes,
             descricao,
             tipo,
             categoria,
-        };
+        }
         serviceCsv
             .download(lancamentoFiltro)
             .then(resposta => {
-                const dados = JSON.stringify(resposta.data);
-                downloadArquivo(dados, "LançamentoDownloadData-" + carimboArquivo(), "application/json");
-                setIsLoadingDownload(false);
-            }).catch(error => { });
-    };
+                const dados = JSON.stringify(resposta.data)
+                downloadArquivo(dados, "LançamentoDownloadData-" + carimboArquivo(), "application/json")
+                setIsLoadingDownload(false)
+            }).catch(error => { })
+    }
 
-    const meses = obterListaMeses();
-    const tipos = obterListaTipos();
-    let categoriasLista = [];
-    categoriasLista.push({ value: null, label: "Selecione..." });
+    const meses = obterListaMeses()
+    const tipos = obterListaTipos()
+    let categoriasLista = []
+    categoriasLista.push({ value: null, label: "Selecione..." })
     categorias.forEach(categoriaIteracao => {
-        categoriasLista.push({ value: categoriaIteracao.id, label: categoriaIteracao.descricao });
+        categoriasLista.push({ value: categoriaIteracao.id, label: categoriaIteracao.descricao })
     })
-
-    
 
     return (
         <Card title='Gerenciar Lançamentos'>
@@ -405,9 +482,7 @@ function ConsultaLancamentos(props) {
                         style={{ width: '50vw', height: '50vh' }}
                         onHide={() => setShowMapDialog(false)}
                         >
-
                         <Mapa cadastrando={false} defExpressionMapaFiltro={definitionExpressionFiltroMapa()}/>
-
                     </Dialog>
 
                     <hr style={{ width: '100%', margin: '0' }} />
@@ -420,7 +495,6 @@ function ConsultaLancamentos(props) {
                             deleteAction={abrirConfirmacao}
                             editAction={editar}
                             alterarStatus={alterarStatus} />
-
                     </div>
                 </div>
                 <Dialog
@@ -434,7 +508,6 @@ function ConsultaLancamentos(props) {
                     <div className="d-flex flex-row-reverse">
                         <button className="btn btn-danger" label="Confirmar" onClick={deletar} autoFocus >Deletar</button>
                         <button className="btn btn-info" label="Confirmar" onClick={() => setShowConfirmDeleteDialog(false)} autoFocus >Cancelar</button>
-
                     </div>
                 </Dialog>
             </div>

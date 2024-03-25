@@ -1,5 +1,5 @@
-import ApiService from "../apiservice";
-import ErroValidacao from "../exception/ErroValidacao";
+import ApiService from "../apiservice"
+import ErroValidacao from "../exception/ErroValidacao"
 
 class UsuarioService extends ApiService{
 
@@ -12,7 +12,7 @@ class UsuarioService extends ApiService{
     }
 
     obterSaldoPorUsuario(id){
-        return this.get(`/${id}/saldo`);
+        return this.get(`/${id}/saldo`)
     }
 
     salvar(usuario){

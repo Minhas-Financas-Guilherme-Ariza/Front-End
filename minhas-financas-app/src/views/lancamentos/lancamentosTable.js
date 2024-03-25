@@ -1,9 +1,9 @@
-import React from "react";
+import React from "react"
 import currencyFormatter from 'currency-formatter'
 import { obterListaMeses } from "../../app/services/obterListasDefault"
 
 const LancamentoTable = (props) => {
-    const meses = obterListaMeses();
+    const meses = obterListaMeses()
 
     const renderRows = () => {
         return props.lancamentos.map(lancamento => {
@@ -50,9 +50,9 @@ const LancamentoTable = (props) => {
                         </button>
                     </td>
                 </tr>
-            );
-        });
-    };
+            )
+        })
+    }
 
     return (
         <table className="table table-hover">
@@ -71,6 +71,6 @@ const LancamentoTable = (props) => {
                 {renderRows()}
             </tbody>
         </table>
-    );
+    )
 }
-export default LancamentoTable;
+export default LancamentoTable

@@ -1,78 +1,123 @@
-import React, { useState, useEffect } from "react";
-import { withRouter } from "react-router-dom";
-import Card from "../../components/card";
-import FormGroup from "../../components/form-group";
-import SelectMenu from "../../components/selectMenu";
+import React, { useState, useEffect } from "react"
+import { withRouter } from "react-router-dom"
+import Card from "../../components/card"
+import FormGroup from "../../components/form-group"
+import SelectMenu from "../../components/selectMenu"
 import * as messages from '../../components/toastr'
 import { Dialog } from 'primereact/dialog'
 
-import LocalStorageService from "../../app/services/localstorageService";
-import LancamentoService from "../../app/services/lancamentoService";
-import CategoriaService from "../../app/services/categoriaService";
+import LocalStorageService from "../../app/services/localstorageService"
+import LancamentoService from "../../app/services/lancamentoService"
+import CategoriaService from "../../app/services/categoriaService"
 import { obterListaMeses, obterListaTipos } from "../../app/services/obterListasDefault"
 import Mapa from "../../arcGIS/Mapa"
 
-import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
+import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js"
 import Graphic from "@arcgis/core/Graphic"
-import Point from "@arcgis/core/geometry/Point";
-
+import Point from "@arcgis/core/geometry/Point"
+import axios from "axios"
 function CadastroLancamentos(props) {
-    const [id, setId] = useState(null);
-    const [descricao, setDescricao] = useState('');
-    const [valor, setValor] = useState('');
-    const [mes, setMes] = useState('');
-    const [ano, setAno] = useState('');
-    const [tipo, setTipo] = useState('');
-    const [status, setStatus] = useState('');
-    const [categoria, setCategoria] = useState({});
-    const [usuario, setUsuario] = useState(null);
-    const [atualizando, setAtualizando] = useState(false);
-    const [categorias, setCategorias] = useState([]);
-    const [latitude, setLatitude] = useState('');
-    const [longitude, setLongitude] = useState('');
-    const [showMapDialog, setShowMapDialog] = useState(false);
-
-    const service = new LancamentoService();
-    const serviceCategoria = new CategoriaService();
+    const [id, setId] = useState(null)
+    const [descricao, setDescricao] = useState('')
+    const [valor, setValor] = useState('')
+    const [mes, setMes] = useState('')
+    const [ano, setAno] = useState('')
+    const [tipo, setTipo] = useState('')
+    const [status, setStatus] = useState('')
+    const [categoria, setCategoria] = useState({})
+    const [usuario, setUsuario] = useState(null)
+    const [atualizando, setAtualizando] = useState(false)
+    const [categorias, setCategorias] = useState([])
+    const [latitude, setLatitude] = useState('')
+    const [longitude, setLongitude] = useState('')
+    const [showMapDialog, setShowMapDialog] = useState(false)
+    const service = new LancamentoService()
+    const serviceCategoria = new CategoriaService()
+    const urlServico = "https://services3.arcgis.com/cS4GcXNpyMgMVA4J/ArcGIS/rest/services/MapGuilhermeAriza/FeatureServer/0"
 
     useEffect(() => {
-        const params = props.match.params;
+        const params = props.match.params
         if (params.id) {
             service.obterPorId(params.id)
                 .then(response => {
-                    setId(response.data.id);
-                    setDescricao(response.data.descricao);
-                    setValor(response.data.valor);
-                    setMes(response.data.mes);
-                    setAno(response.data.ano);
-                    setTipo(response.data.tipo);
-                    setUsuario(response.data.usuario);
-                    setStatus(response.data.status);
-                    setCategoria(response.data.categoria);
-                    setLatitude(response.data.latitude);
-                    setLongitude(response.data.longitude);
-                    setAtualizando(true);
+                    setId(response.data.id)
+                    setDescricao(response.data.descricao)
+                    setValor(response.data.valor)
+                    setMes(response.data.mes)
+                    setAno(response.data.ano)
+                    setTipo(response.data.tipo)
+                    setUsuario(response.data.usuario)
+                    setStatus(response.data.status)
+                    setCategoria(response.data.categoria)
+                    setLatitude(response.data.latitude)
+                    setLongitude(response.data.longitude)
+                    setAtualizando(true)
                 }).catch(error => {
-                    messages.mensagemErro(error.response.data);
-                });
+                    messages.mensagemErro(error.response.data)
+                })
         }
-
         serviceCategoria.obterTodasCategorias()
             .then(response => {
-                setCategorias(response.data);
+                setCategorias(response.data)
             }).catch(error => {
-                messages.mensagemErro(error.response.data);
-            });
-    }, []);
+                messages.mensagemErro(error.response.data)
+            })
+    }, [])
 
+    const atualizarGdb = async () => {
+        const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
+        var objectId
+        try {
+            const consultaResponse = await axios.get(`${urlServico}/query`, {
+                params: {
+                    where: `id=${id}`,
+                    returnIdsOnly: true,
+                    f: 'json'
+                },
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+            objectId = consultaResponse.data.objectIds ? consultaResponse.data.objectIds[0] : null
+        } catch (error) {
+            console.error('Erro ao fazer a solicitação:', error)
+        }
+        let featureLayer = new FeatureLayer({
+            url: urlServico,
+            objectIdField: "OBJECTID"
+        })
+        let attributes = {
+            "objectid": objectId,
+            "id": id,
+            "descricao": descricao,
+            "valor": valor,
+            "mes": mes,
+            "ano": ano,
+            "tipo": tipo,
+            "status": status,
+            "id_usuario": usuarioLogado.id,
+            "latitude": latitude,
+            "longitude": longitude,
+            "descricao_categoria": categorias[categoria].descricao,
+        }
+        var point = new Point({
+            longitude: longitude,
+            latitude: latitude,
+        })
+        const updateFeature = new Graphic({
+            geometry: point,
+            attributes: attributes,
+        })
+        featureLayer.applyEdits({
+            updateFeatures: [updateFeature]
+        }).then()
+    }
 
     const submitGdb = (idGerado) => {
-
         const layer = new FeatureLayer({
-            url: "https://services3.arcgis.com/cS4GcXNpyMgMVA4J/ArcGIS/rest/services/MapGuilhermeAriza/FeatureServer/0",
+            url: urlServico,
         })
-
-        const usuarioLogado = LocalStorageService.obterItem('_usuario_logado');
+        const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
         const attributes = {
             "SHAPE@XY": (parseFloat(longitude), parseFloat(latitude)),
             "valor": valor,
@@ -88,25 +133,21 @@ function CadastroLancamentos(props) {
             "longitude": longitude,
             "descricao_categoria": categorias[categoria].descricao
         }
-
         var point = new Point({
             longitude: longitude,
             latitude: latitude
         })
-
         const addFeature = new Graphic({
             geometry: point,
             attributes: attributes
         })
-
         layer.applyEdits({
             addFeatures: [addFeature]
         })
     }
 
-
     const submit = () => {
-        const usuarioLogado = LocalStorageService.obterItem('_usuario_logado');
+        const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
         const lancamento = {
             descricao,
             valor,
@@ -118,26 +159,23 @@ function CadastroLancamentos(props) {
             longitude,
             latitude
         }
-
         try {
-            service.validar(lancamento);
+            service.validar(lancamento)
         }
         catch (erro) {
-            const mensagens = erro.mensagens;
-            mensagens.forEach(msg => messages.mensagemErro(msg));
-            return false;
+            const mensagens = erro.mensagens
+            mensagens.forEach(msg => messages.mensagemErro(msg))
+            return false
         }
-
         service.salvar(lancamento)
             .then(response => {
                 submitGdb(response.data.id)
-                props.history.push('/consulta-lancamentos');
-                messages.mensagemSucesso('Lançamento cadastrado com sucesso!');
+                props.history.push('/consulta-lancamentos')
+                messages.mensagemSucesso('Lançamento cadastrado com sucesso!')
             }).catch(error => {
-                messages.mensagemErro(error.response.data);
+                messages.mensagemErro(error.response.data)
             })
     }
-
 
     const atualizar = () => {
         const lancamento = {
@@ -152,59 +190,57 @@ function CadastroLancamentos(props) {
             categoria,
             latitude,
             longitude
-        };
+        }
+        atualizarGdb(lancamento)
         service.atualizar(lancamento)
             .then(() => {
-                props.history.push('/consulta-lancamentos');
-                messages.mensagemSucesso('Lançamento cadastrado com sucesso!');
+                props.history.push('/consulta-lancamentos')
+                messages.mensagemSucesso('Lançamento atualizado com sucesso!')
             }).catch(error => {
-                messages.mensagemErro(error.response.data);
-            });
-    };
-
-    const handleChange = (event) => {
-        const { name, value } = event.target;
-        switch (name) {
-            case "descricao":
-                setDescricao(value);
-                break;
-            case "valor":
-                setValor(value);
-                break;
-            case "mes":
-                setMes(value);
-                break;
-            case "ano":
-                setAno(value);
-                break;
-            case "tipo":
-                setTipo(value);
-                break;
-            case "categoria":
-                setCategoria(value);
-                break;
-            case "latitude":
-                setLatitude(value);
-                break;
-            case "longitude":
-                setLongitude(value);
-                break;
-            default:
-                break;
-        }
+                messages.mensagemErro(error.response.data)
+            })
     }
 
-
-    const tipos = obterListaTipos();
-    const meses = obterListaMeses();
-    let categoriasLista = [];
-    categoriasLista.push({ value: null, label: "Selecione..." });
+    const handleChange = (event) => {
+        const { name, value } = event.target
+        switch (name) {
+            case "descricao":
+                setDescricao(value)
+                break
+            case "valor":
+                setValor(value)
+                break
+            case "mes":
+                setMes(value)
+                break
+            case "ano":
+                setAno(value)
+                break
+            case "tipo":
+                setTipo(value)
+                break
+            case "categoria":
+                setCategoria(value)
+                break
+            case "latitude":
+                setLatitude(value)
+                break
+            case "longitude":
+                setLongitude(value)
+                break
+            default:
+                break
+        }
+    }
+    const tipos = obterListaTipos()
+    const meses = obterListaMeses()
+    let categoriasLista = []
+    categoriasLista.push({ value: null, label: "Selecione..." })
     categorias.map((categoria) => {
-        categoriasLista.push({ value: categoria.id, label: categoria.descricao });
-    });
+        categoriasLista.push({ value: categoria.id, label: categoria.descricao })
+    })
 
     const receberLatitudeLongitude = (latitudeRecebida, longitudeRecebida) => {
-
         setLatitude(latitudeRecebida.toString())
         setLongitude(longitudeRecebida.toString())
     }
@@ -288,7 +324,6 @@ function CadastroLancamentos(props) {
                             onChange={handleChange} />
                     </FormGroup>
                 </div>
-
                 <div className="col-md-4">
                     <FormGroup id="inputLatitude" label="Latitude: ">
                         <input
@@ -302,7 +337,6 @@ function CadastroLancamentos(props) {
                         />
                     </FormGroup>
                 </div>
-
                 <div className="col-md-4">
                     <FormGroup id="inputLongitude" label="Longitude: ">
                         <input
@@ -316,13 +350,11 @@ function CadastroLancamentos(props) {
                             readOnly />
                     </FormGroup>
                 </div>
-
                 <div className="col-md-4">
                     <FormGroup >
                         <button onClick={() => setShowMapDialog(true)} className="form-control btn btn-outline-secondary">
                             <img src="/icons/Map.svg" alt="Mapa" className="mr-2" />
                             Abrir o mapa
-
                         </button>
                     </FormGroup>
                     <Dialog
@@ -330,13 +362,9 @@ function CadastroLancamentos(props) {
                         visible={showMapDialog}
                         style={{ width: '50vw', height: '50vh' }}
                         onHide={() => setShowMapDialog(false)}>
-
                         <Mapa enviarValor={receberLatitudeLongitude} cadastrando={true} />
-
                     </Dialog>
-
                 </div>
-
                 <hr />
                 <div className="container-fluid">
                     <button onClick={e => props.history.push('/consulta-lancamentos')} className="btn btn-secondary"> <i className="pi pi-trash"></i> Cancelar</button>
@@ -348,6 +376,6 @@ function CadastroLancamentos(props) {
                 </div>
             </div>
         </Card>
-    );
+    )
 }
-export default withRouter(CadastroLancamentos);
+export default withRouter(CadastroLancamentos)
