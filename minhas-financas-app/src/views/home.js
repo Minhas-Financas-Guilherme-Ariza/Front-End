@@ -1,13 +1,13 @@
-import React, {useState, useContext, useEffect} from "react";
-import UsuarioService from "../app/services/usuarioService";
+import React, {useState, useContext, useEffect} from "react"
+import UsuarioService from "../app/services/usuarioService"
 import {withRouter} from 'react-router-dom'
-import { AuthContext } from "../main/provedorAutenticacao";
+import { AuthContext } from "../main/provedorAutenticacao"
 
 function Home () {
     const [ saldoTotal, setSaldoTotal] = useState(0)
     const [ saldoMes, setSaldoMes] = useState(0)
     const usuarioService = new UsuarioService()
-    const authContext = useContext(AuthContext);
+    const authContext = useContext(AuthContext)
 
     useEffect(() => {
         const usuarioLogado = authContext.usuarioAutenticado
@@ -18,7 +18,7 @@ function Home () {
                 setSaldoMes(response.data.saldoMes)
             }).catch(error => {
                 console.error(error.response)
-            });
+            })
     })
 
 

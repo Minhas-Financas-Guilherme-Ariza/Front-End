@@ -20,4 +20,4 @@ function uploadButtons(props) {
         </>
     )
 }
-export default uploadButtons;
+export default uploadButtons

@@ -1,6 +1,6 @@
-import React from "react";
-import NavBarItem from "./navbarItem";
-import { AuthConsumer } from "../main/provedorAutenticacao";
+import React from "react"
+import NavBarItem from "./navbarItem"
+import { AuthConsumer } from "../main/provedorAutenticacao"
 
 function NavBar(props) {
 

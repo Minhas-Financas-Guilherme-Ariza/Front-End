@@ -1,4 +1,4 @@
-import LocalStorageService from "./localstorageService";
+import LocalStorageService from "./localstorageService"
 
 import jwt from 'jsonwebtoken'
 import ApiService from '../apiservice'
@@ -12,13 +12,13 @@ export default class AuthService{
         const token = LocalStorageService.obterItem(TOKEN)
 
         if(!token){
-            return false;
+            return false
         }
         const decodedToken = jwt.decode(token)
         const expiration = decodedToken.exp
         const isTokenInvalido = Date.now() >= (expiration * 1000)
 
-        return !isTokenInvalido;
+        return !isTokenInvalido
     }
 
     static removerUsuarioAutenticado(){

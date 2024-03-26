@@ -19,4 +19,4 @@ function downloadButtons(props) {
         </>
     )
 }
-export default downloadButtons;
+export default downloadButtons
