@@ -180,9 +180,7 @@ function ConsultaLancamentos(props) {
         }
         featureLayer.applyEdits({
             deleteFeatures: [deleteFeature]
-        }).then(function (editsResult) {
-            console.log(editsResult.deleteFeatureResults)
-        })
+        }).then()
     }
 
     const editar = (id) => {
