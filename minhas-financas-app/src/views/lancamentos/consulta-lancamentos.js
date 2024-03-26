@@ -148,6 +148,7 @@ function ConsultaLancamentos(props) {
             updateFeatures: [updateFeature]
         }).then()
     }
+    
     const deletarGdb = async () => {
         var objectId
         try {
@@ -161,10 +162,7 @@ function ConsultaLancamentos(props) {
                     'Content-Type': 'application/x-www-form-urlencoded'
                 }
             })
-    
             objectId = consultaResponse.data.objectIds ? consultaResponse.data.objectIds[0] : null
-    
-            console.log(objectId)
         } catch (error) {
             console.error('Erro ao fazer a solicitação:', error)
         }
@@ -198,6 +196,17 @@ function ConsultaLancamentos(props) {
 
     const abrirCadastrarCategoria = () => {
         setShowCadastrarCategoriaDialog(true)
+    }
+    
+    const resetStatesUpload = () => {
+        setArquivoSelecionado(null)
+        setShowUploadDialog(false)
+        setShowSizeError(false)
+    }
+
+    const resetaArquivoSelecionado = () => {
+        setArquivoSelecionado(null)
+        setShowSizeError(false)
     }
 
     const deletar = () => {
@@ -289,6 +298,40 @@ function ConsultaLancamentos(props) {
         setTamanhoArquivo(formatarFileSize(e.target.files[0].size))
     }
 
+    const submitGdbEmMassa = (lancamentosValidados) => {
+        const layer = new FeatureLayer({
+            url: urlServico,
+        })
+        const listaDeFeatures = lancamentosValidados.map((lancamento) => {
+            const attributes = {
+                "valor": lancamento.valor,
+                "id_usuario": lancamento.usuario,
+                "mes": lancamento.mes,
+                "ano": lancamento.ano,
+                "descricao": lancamento.descricao,
+                "tipo": lancamento.tipo,
+                "status": lancamento.status,
+                "data_cadastro": new Date(),
+                "id": lancamento.id,
+                "latitude": lancamento.latitude,
+                "longitude": lancamento.longitude,
+                "descricao_categoria": lancamento.categoriaDescricao
+            }
+            const point = new Point({
+                longitude: lancamento.longitude,
+                latitude: lancamento.latitude
+            })
+            const addFeature = new Graphic({
+                geometry: point,
+                attributes: attributes
+            })
+            return addFeature
+        })
+        layer.applyEdits({
+            addFeatures: listaDeFeatures
+        })
+    }
+
     const handleUploadArquivo = () => {
         if (showSizeError) return
         if (!arquivoSelecionado) {
@@ -302,6 +345,7 @@ function ConsultaLancamentos(props) {
         serviceCsv
             .upload(formData)
             .then(response => {
+                submitGdbEmMassa(response.data.lancamentosValidados)
                 mensagemAlert('Total de linhas processadas: ' + response.data.lancamentosTotais + "\nLinhas processadas com sucesso: " + response.data.lancamentosComSucesso)
                 serviceCategoria
                     .obterTodasCategorias()
@@ -320,16 +364,6 @@ function ConsultaLancamentos(props) {
             })
     }
 
-    const resetStatesUpload = () => {
-        setArquivoSelecionado(null)
-        setShowUploadDialog(false)
-        setShowSizeError(false)
-    }
-
-    const resetaArquivoSelecionado = () => {
-        setArquivoSelecionado(null)
-        setShowSizeError(false)
-    }
 
     const download = () => {
         setIsLoadingDownload(true)

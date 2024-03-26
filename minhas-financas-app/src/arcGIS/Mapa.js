@@ -65,8 +65,6 @@ export default function Mapa({ cadastrando, enviarValor, defExpressionMapaFiltro
                 if (defExpressionMapaFiltro) {
                     const layer = webmap.layers.items[0]
                     layer.definitionExpression = defExpressionMapaFiltro
-                    console.log(webmap.layers.items)
-                    console.log("Filtro aplicado com sucesso!")
                 }
             }).then(() => { })
             messages.mensagemSucesso('Mapa carregado com sucesso!')
