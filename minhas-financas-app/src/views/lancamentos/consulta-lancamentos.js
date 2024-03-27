@@ -21,10 +21,7 @@ import GdbService from "../../app/services/GdbService"
 import { obterListaMeses, obterListaTipos } from "../../app/services/obterListasDefault"
 
 import Mapa from "../../arcGIS/Mapa"
-import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js"
-import Graphic from "@arcgis/core/Graphic"
-import Point from "@arcgis/core/geometry/Point"
-import axios from "axios"
+
 
 function ConsultaLancamentos(props) {
     const [ano, setAno] = useState('')
@@ -49,7 +46,6 @@ function ConsultaLancamentos(props) {
     const [isLoadingUpload, setIsLoadingUpload] = useState(false)
     const [showSizeError, setShowSizeError] = useState(false)
     const [showMapDialog, setShowMapDialog] = useState(false)
-    const urlServicoCamada0 = "https://services3.arcgis.com/cS4GcXNpyMgMVA4J/ArcGIS/rest/services/MapGuilhermeAriza/FeatureServer/0"
     const service = new LancamentoService()
     const serviceCategoria = new CategoriaService()
     const serviceCsv = new CsvService()
