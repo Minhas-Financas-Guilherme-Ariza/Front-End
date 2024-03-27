@@ -12,10 +12,7 @@ import CategoriaService from "../../app/services/categoriaService"
 import { obterListaMeses, obterListaTipos } from "../../app/services/obterListasDefault"
 import Mapa from "../../arcGIS/Mapa"
 
-import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js"
-import Graphic from "@arcgis/core/Graphic"
-import Point from "@arcgis/core/geometry/Point"
-import axios from "axios"
+import GdbService from "../../app/services/GdbService"
 function CadastroLancamentos(props) {
     const [id, setId] = useState(null)
     const [descricao, setDescricao] = useState('')
@@ -33,7 +30,7 @@ function CadastroLancamentos(props) {
     const [showMapDialog, setShowMapDialog] = useState(false)
     const service = new LancamentoService()
     const serviceCategoria = new CategoriaService()
-    const urlServico = "https://services3.arcgis.com/cS4GcXNpyMgMVA4J/ArcGIS/rest/services/MapGuilhermeAriza/FeatureServer/0"
+    const serviceGdb = new GdbService()
 
     useEffect(() => {
         const params = props.match.params
@@ -64,86 +61,6 @@ function CadastroLancamentos(props) {
             })
     }, [])
 
-    const atualizarGdb = async () => {
-        const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
-        var objectId
-        try {
-            const consultaResponse = await axios.get(`${urlServico}/query`, {
-                params: {
-                    where: `id=${id}`,
-                    returnIdsOnly: true,
-                    f: 'json'
-                },
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded'
-                }
-            })
-            objectId = consultaResponse.data.objectIds ? consultaResponse.data.objectIds[0] : null
-        } catch (error) {
-            console.error('Erro ao fazer a solicitação:', error)
-        }
-        let featureLayer = new FeatureLayer({
-            url: urlServico,
-            objectIdField: "OBJECTID"
-        })
-        let attributes = {
-            "objectid": objectId,
-            "id": id,
-            "descricao": descricao,
-            "valor": valor,
-            "mes": mes,
-            "ano": ano,
-            "tipo": tipo,
-            "status": status,
-            "id_usuario": usuarioLogado.id,
-            "latitude": latitude,
-            "longitude": longitude,
-            "descricao_categoria": categorias[categoria].descricao,
-        }
-        var point = new Point({
-            longitude: longitude,
-            latitude: latitude,
-        })
-        const updateFeature = new Graphic({
-            geometry: point,
-            attributes: attributes,
-        })
-        featureLayer.applyEdits({
-            updateFeatures: [updateFeature]
-        }).then()
-    }
-
-    const submitGdb = (idGerado) => {
-        const layer = new FeatureLayer({
-            url: urlServico,
-        })
-        const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
-        const attributes = {
-            "valor": valor,
-            "id_usuario": usuarioLogado.id,
-            "mes": mes,
-            "ano": ano,
-            "descricao": descricao,
-            "tipo": tipo,
-            "status": "PENDENTE",
-            "data_cadastro": new Date(),
-            "id": idGerado,
-            "latitude": latitude,
-            "longitude": longitude,
-            "descricao_categoria": categorias[categoria].descricao
-        }
-        var point = new Point({
-            longitude: longitude,
-            latitude: latitude
-        })
-        const addFeature = new Graphic({
-            geometry: point,
-            attributes: attributes
-        })
-        layer.applyEdits({
-            addFeatures: [addFeature]
-        })
-    }
 
     const submit = () => {
         const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
@@ -168,7 +85,7 @@ function CadastroLancamentos(props) {
         }
         service.salvar(lancamento)
             .then(response => {
-                submitGdb(response.data.id)
+                serviceGdb.submitGdb(lancamento, response.data.id, categorias)
                 props.history.push('/consulta-lancamentos')
                 messages.mensagemSucesso('Lançamento cadastrado com sucesso!')
             }).catch(error => {
@@ -190,7 +107,7 @@ function CadastroLancamentos(props) {
             latitude,
             longitude
         }
-        atualizarGdb(lancamento)
+        serviceGdb.atualizarGdb(lancamento, categorias)
         service.atualizar(lancamento)
             .then(() => {
                 props.history.push('/consulta-lancamentos')

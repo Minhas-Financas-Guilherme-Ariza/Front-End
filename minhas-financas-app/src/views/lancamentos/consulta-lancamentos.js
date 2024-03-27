@@ -17,6 +17,7 @@ import LancamentoService from "../../app/services/lancamentoService"
 import CategoriaService from "../../app/services/categoriaService"
 import CsvService from "../../app/services/csvService"
 import MapaService from "../../app/services/mapaService"
+import GdbService from "../../app/services/GdbService"
 import { obterListaMeses, obterListaTipos } from "../../app/services/obterListasDefault"
 
 import Mapa from "../../arcGIS/Mapa"
@@ -48,11 +49,12 @@ function ConsultaLancamentos(props) {
     const [isLoadingUpload, setIsLoadingUpload] = useState(false)
     const [showSizeError, setShowSizeError] = useState(false)
     const [showMapDialog, setShowMapDialog] = useState(false)
-    const urlServico = "https://services3.arcgis.com/cS4GcXNpyMgMVA4J/ArcGIS/rest/services/MapGuilhermeAriza/FeatureServer/0"
+    const urlServicoCamada0 = "https://services3.arcgis.com/cS4GcXNpyMgMVA4J/ArcGIS/rest/services/MapGuilhermeAriza/FeatureServer/0"
     const service = new LancamentoService()
     const serviceCategoria = new CategoriaService()
     const serviceCsv = new CsvService()
     const serviceMapa = new MapaService()
+    const serviceGdb = new GdbService()
 
     useEffect(() => {
         serviceCategoria
@@ -106,81 +108,6 @@ function ConsultaLancamentos(props) {
         return serviceMapa.aplicarFiltroMapa(lancamentoFiltro)
     }
 
-    const alterarStatusGdb = async (id, status) => {
-        const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
-        var objectId
-        try {
-            const consultaResponse = await axios.get(`${urlServico}/query`, {
-                params: {
-                    where: `id=${id}`,
-                    returnIdsOnly: true,
-                    f: 'json'
-                },
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded'
-                }
-            })
-            objectId = consultaResponse.data.objectIds ? consultaResponse.data.objectIds[0] : null
-        } catch (error) {
-            console.error('Erro ao fazer a solicitação:', error)
-        }
-        let featureLayer = new FeatureLayer({
-            url: urlServico,
-            objectIdField: "OBJECTID"
-        })
-        let attributes = {
-            "objectid": objectId,
-            "id": id,
-            "status": status,
-            "id_usuario": usuarioLogado.id,
-            "latitude": latitude,
-            "longitude": longitude,
-        }
-        var point = new Point({
-            longitude: longitude,
-            latitude: latitude,
-        })
-        const updateFeature = new Graphic({
-            geometry: point,
-            attributes: attributes,
-        })
-        featureLayer.applyEdits({
-            updateFeatures: [updateFeature]
-        }).then()
-    }
-    
-    const deletarGdb = async () => {
-        var objectId
-        try {
-            const consultaResponse = await axios.get(`${urlServico}/query`, {
-                params: {
-                    where: `id=${lancamentoDeletar.id}`,
-                    returnIdsOnly: true,
-                    f: 'json'
-                },
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded'
-                }
-            })
-            objectId = consultaResponse.data.objectIds ? consultaResponse.data.objectIds[0] : null
-        } catch (error) {
-            console.error('Erro ao fazer a solicitação:', error)
-        }
-        let featureLayer = new FeatureLayer({
-            url: urlServico,
-            objectIdField: "OBJECTID"
-        })
-        let deleteFeature = {
-            objectId: objectId,
-            attributes: {
-                "objectid": objectId,
-            }
-        }
-        featureLayer.applyEdits({
-            deleteFeatures: [deleteFeature]
-        }).then()
-    }
-
     const editar = (id) => {
         props.history.push(`/cadastro-lancamentos/${id}`)
     }
@@ -220,7 +147,7 @@ function ConsultaLancamentos(props) {
             }).catch(error => {
                 messages.mensagemErro('Ocorreu um erro ao tentar deletar o Lançamento.')
             })
-            deletarGdb()
+            serviceGdb.deletarGdb(lancamentoDeletar)
     }
 
     const preparaFormularioCadastro = () => {
@@ -240,7 +167,7 @@ function ConsultaLancamentos(props) {
                 setLancamentos(updatedLancamentos)
                 mensagemSucesso("Status atualizado com sucesso!")
             }).catch(error => { })
-        alterarStatusGdb(lancamento.id, status)
+        serviceGdb.alterarStatusGdb(lancamento.id, status, latitude, longitude)
     }
 
     const cadastraCategoria = () => {
@@ -300,7 +227,7 @@ function ConsultaLancamentos(props) {
 
     const submitGdbEmMassa = (lancamentosValidados) => {
         const layer = new FeatureLayer({
-            url: urlServico,
+            url: urlServicoCamada0,
         })
         const listaDeFeatures = lancamentosValidados.map((lancamento) => {
             const attributes = {
