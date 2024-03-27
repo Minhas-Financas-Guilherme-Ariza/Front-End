@@ -163,4 +163,38 @@ export default class GdbService{
         }).then()
     }
 
+    submitGdbEmMassa = (lancamentosValidados) => {
+        const layer = new FeatureLayer({
+            url: urlServiceCamada0,
+        })
+        const listaDeFeatures = lancamentosValidados.map((lancamento) => {
+            const attributes = {
+                "valor": lancamento.valor,
+                "id_usuario": lancamento.usuario,
+                "mes": lancamento.mes,
+                "ano": lancamento.ano,
+                "descricao": lancamento.descricao,
+                "tipo": lancamento.tipo,
+                "status": lancamento.status,
+                "data_cadastro": new Date(),
+                "id": lancamento.id,
+                "latitude": lancamento.latitude,
+                "longitude": lancamento.longitude,
+                "descricao_categoria": lancamento.categoriaDescricao
+            }
+            const point = new Point({
+                longitude: lancamento.longitude,
+                latitude: lancamento.latitude
+            })
+            const addFeature = new Graphic({
+                geometry: point,
+                attributes: attributes
+            })
+            return addFeature
+        })
+        layer.applyEdits({
+            addFeatures: listaDeFeatures
+        })
+    }
+
 }

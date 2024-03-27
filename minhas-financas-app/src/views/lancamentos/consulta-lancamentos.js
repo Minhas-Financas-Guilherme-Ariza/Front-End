@@ -225,39 +225,7 @@ function ConsultaLancamentos(props) {
         setTamanhoArquivo(formatarFileSize(e.target.files[0].size))
     }
 
-    const submitGdbEmMassa = (lancamentosValidados) => {
-        const layer = new FeatureLayer({
-            url: urlServicoCamada0,
-        })
-        const listaDeFeatures = lancamentosValidados.map((lancamento) => {
-            const attributes = {
-                "valor": lancamento.valor,
-                "id_usuario": lancamento.usuario,
-                "mes": lancamento.mes,
-                "ano": lancamento.ano,
-                "descricao": lancamento.descricao,
-                "tipo": lancamento.tipo,
-                "status": lancamento.status,
-                "data_cadastro": new Date(),
-                "id": lancamento.id,
-                "latitude": lancamento.latitude,
-                "longitude": lancamento.longitude,
-                "descricao_categoria": lancamento.categoriaDescricao
-            }
-            const point = new Point({
-                longitude: lancamento.longitude,
-                latitude: lancamento.latitude
-            })
-            const addFeature = new Graphic({
-                geometry: point,
-                attributes: attributes
-            })
-            return addFeature
-        })
-        layer.applyEdits({
-            addFeatures: listaDeFeatures
-        })
-    }
+    
 
     const handleUploadArquivo = () => {
         if (showSizeError) return
@@ -272,7 +240,7 @@ function ConsultaLancamentos(props) {
         serviceCsv
             .upload(formData)
             .then(response => {
-                submitGdbEmMassa(response.data.lancamentosValidados)
+                serviceGdb.submitGdbEmMassa(response.data.lancamentosValidados)
                 mensagemAlert('Total de linhas processadas: ' + response.data.lancamentosTotais + "\nLinhas processadas com sucesso: " + response.data.lancamentosComSucesso)
                 serviceCategoria
                     .obterTodasCategorias()
