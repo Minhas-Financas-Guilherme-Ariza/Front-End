@@ -61,9 +61,10 @@ export default function Mapa({ cadastrando, enviarValor, defExpressionMapaFiltro
             const enviarLatitudeLongitude = (latitude, longitude) => {
                 enviarValor(latitude, longitude)
             }
+            // Atribui a expressão de definição à primeira camada do webmap
             view.when(() => {
                 if (defExpressionMapaFiltro) {
-                    const layer = webmap.layers.items[0]
+                    const layer = webmap.layers.items[0] // Atribui à primeira camada
                     layer.definitionExpression = defExpressionMapaFiltro
                 }
             }).then(() => { })

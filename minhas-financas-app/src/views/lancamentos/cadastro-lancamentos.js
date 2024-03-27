@@ -119,7 +119,6 @@ function CadastroLancamentos(props) {
         })
         const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
         const attributes = {
-            "SHAPE@XY": (parseFloat(longitude), parseFloat(latitude)),
             "valor": valor,
             "id_usuario": usuarioLogado.id,
             "mes": mes,
