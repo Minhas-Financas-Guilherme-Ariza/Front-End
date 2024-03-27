@@ -287,7 +287,7 @@ function CadastroLancamentos(props) {
                     {atualizando ? (
                         <button onClick={atualizar} className="btn btn-info "> <img src="/icons/Update.svg" alt="Atualizar" /> Atualizar</button>
                     ) : (
-                        <button onClick={submit} className="btn btn-info"> <img src="/icons/XBranco.svg" alt="X branco" />  Salvar</button>
+                        <button onClick={submit} className="btn btn-info"> <img src="/icons/plus.svg" alt="X branco" />  Salvar</button>
                     )}
                 </div>
             </div>
