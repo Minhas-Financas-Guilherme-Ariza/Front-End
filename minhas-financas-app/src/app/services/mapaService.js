@@ -1,6 +1,8 @@
 export default class MapaService{
     aplicarFiltroMapa(lancamentoFiltro){
-        let query = `ano=${lancamentoFiltro.ano}`
+        const ano = new Date().getFullYear() 
+
+        let query = `ano=${lancamentoFiltro.ano || ano}`
         query = `${query} AND id_usuario='${lancamentoFiltro.usuario}'`
         if(lancamentoFiltro.mes){
             query = `${query} AND mes='${lancamentoFiltro.mes}'`
@@ -14,10 +16,7 @@ export default class MapaService{
         if(lancamentoFiltro.categoria){
             query = `${query} AND id_categoria='${lancamentoFiltro.categoria}'`
         }
-        if(query === ""){
-            const ano = new Date().getFullYear() 
-            query = `ano = ${ano}`
-        }
+        
         return query
     }
 }

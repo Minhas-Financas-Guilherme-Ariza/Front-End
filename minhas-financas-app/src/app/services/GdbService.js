@@ -74,7 +74,7 @@ export default class GdbService{
             "id": idGerado,
             "latitude": lancamento.latitude,
             "longitude": lancamento.longitude,
-            "descricao_categoria": categorias[lancamento.categoria].descricao
+            "descricao_categoria": categorias[lancamento.categoria -1 ].descricao //Id do banco começa em 1 e da lista começa em 0
         }
         var point = new Point({
             longitude: lancamento.longitude,

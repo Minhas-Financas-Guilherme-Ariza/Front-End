@@ -27,11 +27,10 @@ export default function Mapa({ cadastrando, enviarValor, defExpressionMapaFiltro
                 view: view
             })
             view.ui.add(scalebar, "bottom-left")
-            const legend = new Search({
+            const search = new Search({
                 view: view
             })
-            view.ui.add(legend, "top-right")
-
+            view.ui.add(search, "top-right")
             if (cadastrando == true) {
                 view.on("click", (e) => {
                     view.graphics.removeAll()
