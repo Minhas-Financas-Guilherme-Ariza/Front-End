@@ -17,4 +17,4 @@ function arquivoSelecionado(props) {
         </>
     )
 }
-export default arquivoSelecionado;
+export default arquivoSelecionado

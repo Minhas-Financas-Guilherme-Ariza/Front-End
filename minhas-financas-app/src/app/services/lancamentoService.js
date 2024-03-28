@@ -1,5 +1,5 @@
-import ApiService from "../apiservice";
-import ErroValidacao from "../exception/ErroValidacao";
+import ApiService from "../apiservice"
+import ErroValidacao from "../exception/ErroValidacao"
 
 export default class LancamentoService extends ApiService{
 

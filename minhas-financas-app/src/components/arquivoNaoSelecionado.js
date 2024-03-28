@@ -9,4 +9,4 @@ function arquivoSelecionado(props) {
         </label>
     )
 }
-export default arquivoSelecionado;
+export default arquivoSelecionado

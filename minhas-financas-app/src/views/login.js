@@ -1,16 +1,16 @@
 import React, { useState, useContext} from 'react'
 import Card from '../components/card'
-import FormGroup from '../components/form-group';
+import FormGroup from '../components/form-group'
 import { withRouter } from 'react-router-dom'
-import UsuarioService from '../app/services/usuarioService';
+import UsuarioService from '../app/services/usuarioService'
 import { mensagemErro } from '../components/toastr'
 import { AuthContext } from '../main/provedorAutenticacao'
 function Login(props) {
     const [email, setEmail] = useState('')
     const [senha, setSenha] = useState('')
     const [erroStyleInput, setErroStyleInput] = useState({border: ''})
-    const authContext = useContext(AuthContext);
-    const service = new UsuarioService();
+    const authContext = useContext(AuthContext)
+    const service = new UsuarioService()
 
    const entrar = () => {
         service.autenticar({
@@ -21,8 +21,8 @@ function Login(props) {
             setErroStyleInput({border: ''}) 
             props.history.push('/home')
         }).catch(erro => {
-            setErroStyleInput({border: '1px solid red'});
-            mensagemErro(erro.response.data);
+            setErroStyleInput({border: '1px solid red'})
+            mensagemErro(erro.response.data)
         })
     }
 

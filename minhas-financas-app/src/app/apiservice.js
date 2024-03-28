@@ -39,4 +39,4 @@ class ApiService{
         return httpClient.get(requestUrl)
     }
 }
-export default ApiService;
+export default ApiService

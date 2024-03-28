@@ -9,4 +9,4 @@ function FormGroup(props){
         </div>
     )
 }
-export default FormGroup;
+export default FormGroup

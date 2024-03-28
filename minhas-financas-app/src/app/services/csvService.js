@@ -11,7 +11,7 @@ export default class CsvService extends ApiService{
     }
     
     download(lancamentoFiltro){
-        let params = "";
+        let params = ""
         if(lancamentoFiltro.ano){
             params = `${params}ano=${lancamentoFiltro.ano}`
         }
