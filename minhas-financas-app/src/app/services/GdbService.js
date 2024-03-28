@@ -6,9 +6,9 @@ import Point from "@arcgis/core/geometry/Point"
 import axios from "axios"
 
 const urlServiceCamada0 = 'https://services3.arcgis.com/cS4GcXNpyMgMVA4J/ArcGIS/rest/services/MapGuilhermeAriza/FeatureServer/0'
-export default class GdbService{
+export default class GdbService {
     atualizarGdb = async (lancamento, categorias) => {
-        
+
         const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
         var objectId
         try {
@@ -42,7 +42,7 @@ export default class GdbService{
             "id_usuario": usuarioLogado.id,
             "latitude": lancamento.latitude,
             "longitude": lancamento.longitude,
-            "descricao_categoria": categorias[lancamento.categoria].descricao,
+            "descricao_categoria": categorias[lancamento.categoria-1] ? categorias[lancamento.categoria-1].descricao :'', //Id do banco começa em 1 e da lista começa em 0
         }
         var point = new Point({
             longitude: lancamento.longitude,
@@ -74,7 +74,7 @@ export default class GdbService{
             "id": idGerado,
             "latitude": lancamento.latitude,
             "longitude": lancamento.longitude,
-            "descricao_categoria": categorias[lancamento.categoria -1 ].descricao //Id do banco começa em 1 e da lista começa em 0
+            "descricao_categoria": categorias[lancamento.categoria - 1].descricao //Id do banco começa em 1 e da lista começa em 0
         }
         var point = new Point({
             longitude: lancamento.longitude,
@@ -130,7 +130,7 @@ export default class GdbService{
             updateFeatures: [updateFeature]
         }).then()
     }
-    
+
     deletarGdb = async (lancamentoDeletar) => {
         var objectId
         try {
