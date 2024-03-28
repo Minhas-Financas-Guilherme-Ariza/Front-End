@@ -63,8 +63,8 @@ export default function Mapa({ cadastrando, enviarValor, defExpressionMapaFiltro
             // Atribui a expressão de definição à primeira camada do webmap
             view.when(() => {
                 if (defExpressionMapaFiltro) {
-                    const layer = webmap.layers.items[0] // Atribui à primeira camada
-                    layer.definitionExpression = defExpressionMapaFiltro
+                    const layerLancamentosFiltrados  = webmap.layers.items[0] // Atribui à primeira camada
+                    layerLancamentosFiltrados.definitionExpression = defExpressionMapaFiltro
                 }
             }).then(() => { })
             messages.mensagemSucesso('Mapa carregado com sucesso!')

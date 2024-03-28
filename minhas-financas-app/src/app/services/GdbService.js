@@ -5,14 +5,14 @@ import Graphic from "@arcgis/core/Graphic"
 import Point from "@arcgis/core/geometry/Point"
 import axios from "axios"
 
-const urlServiceCamada0 = 'https://services3.arcgis.com/cS4GcXNpyMgMVA4J/ArcGIS/rest/services/MapGuilhermeAriza/FeatureServer/0'
+const urlServiceLancamento = 'https://services3.arcgis.com/cS4GcXNpyMgMVA4J/ArcGIS/rest/services/MapGuilhermeAriza/FeatureServer/0'
 export default class GdbService {
     atualizarGdb = async (lancamento, categorias) => {
 
         const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
         var objectId
         try {
-            const consultaResponse = await axios.get(`${urlServiceCamada0}/query`, {
+            const consultaResponse = await axios.get(`${urlServiceLancamento}/query`, {
                 params: {
                     where: `id=${lancamento.id}`,
                     returnIdsOnly: true,
@@ -27,7 +27,7 @@ export default class GdbService {
             console.error('Erro ao fazer a solicitação:', error)
         }
         let featureLayer = new FeatureLayer({
-            url: urlServiceCamada0,
+            url: urlServiceLancamento,
             objectIdField: "OBJECTID"
         })
         let attributes = {
@@ -59,7 +59,7 @@ export default class GdbService {
 
     submitGdb = (lancamento, idGerado, categorias) => {
         const layer = new FeatureLayer({
-            url: urlServiceCamada0,
+            url: urlServiceLancamento,
         })
         const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
         const attributes = {
@@ -92,7 +92,7 @@ export default class GdbService {
         const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
         var objectId
         try {
-            const consultaResponse = await axios.get(`${urlServiceCamada0}/query`, {
+            const consultaResponse = await axios.get(`${urlServiceLancamento}/query`, {
                 params: {
                     where: `id=${id}`,
                     returnIdsOnly: true,
@@ -107,7 +107,7 @@ export default class GdbService {
             console.error('Erro ao fazer a solicitação:', error)
         }
         let featureLayer = new FeatureLayer({
-            url: urlServiceCamada0,
+            url: urlServiceLancamento,
             objectIdField: "OBJECTID"
         })
         let attributes = {
@@ -134,7 +134,7 @@ export default class GdbService {
     deletarGdb = async (lancamentoDeletar) => {
         var objectId
         try {
-            const consultaResponse = await axios.get(`${urlServiceCamada0}/query`, {
+            const consultaResponse = await axios.get(`${urlServiceLancamento}/query`, {
                 params: {
                     where: `id=${lancamentoDeletar.id}`,
                     returnIdsOnly: true,
@@ -149,7 +149,7 @@ export default class GdbService {
             console.error('Erro ao fazer a solicitação:', error)
         }
         let featureLayer = new FeatureLayer({
-            url: urlServiceCamada0,
+            url: urlServiceLancamento,
             objectIdField: "OBJECTID"
         })
         let deleteFeature = {
@@ -165,8 +165,9 @@ export default class GdbService {
 
     submitGdbEmMassa = (lancamentosValidados) => {
         const layer = new FeatureLayer({
-            url: urlServiceCamada0,
+            url: urlServiceLancamento,
         })
+        console.log(lancamentosValidados)
         const listaDeFeatures = lancamentosValidados.map((lancamento) => {
             const attributes = {
                 "valor": lancamento.valor,
