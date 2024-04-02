@@ -17,9 +17,11 @@ export default class LancamentoService extends ApiService{
 
     validar(lancamento){
         const erros = []
-
-        if(!lancamento.ano){
+        if(!lancamento.ano ){
             erros.push('Informe o Ano.')
+        }
+        if(lancamento.ano.length > 4){
+            erros.push('Informe um Ano com no máximo 4 dígitos.')
         }
         if(!lancamento.mes){
             erros.push('Informe o Mês.')
