@@ -64,9 +64,13 @@ function CadastroLancamentos(props) {
 
     const submit = () => {
         const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
+        let valorCorrigido = 0
+        if(String(valor).includes(',')){
+            valorCorrigido = valor.replace(',', '.')
+        }
         const lancamento = {
             descricao,
-            valor,
+            valor: valorCorrigido || valor,
             mes,
             ano,
             tipo,
@@ -183,7 +187,7 @@ function CadastroLancamentos(props) {
                 <div className="col-md-4">
                     <FormGroup id="inputAno" label="Ano: *">
                         <input id="inputAno"
-                            type="text"
+                            type="number"
                             name="ano"
                             className="form-control"
                             value={ano}
