@@ -31,7 +31,7 @@ function RotaAutenticada( { component: Component, isUsuarioAutenticado,...props 
 
 function Rotas(props){
     return(
-        <BrowserRouter>
+        <BrowserRouter basename="/guilherme">
             <Switch> 
                 <Route exact path="/login" component={Login}/>
                 <Route exact path="/cadastro-usuarios" component={CadastroUsuario}/>
