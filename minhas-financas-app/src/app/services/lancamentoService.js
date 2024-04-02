@@ -60,14 +60,13 @@ export default class LancamentoService extends ApiService{
         if(lancamentoFiltro.status){
             params = `${params}&status=${lancamentoFiltro.status}`
         }
-
         if(lancamentoFiltro.usuario){
             params = `${params}&usuario=${lancamentoFiltro.usuario}`
         }
         if(lancamentoFiltro.descricao){
             params = `${params}&descricao=${lancamentoFiltro.descricao}`
         }
-        if(lancamentoFiltro.categoria){
+        if(lancamentoFiltro.categoria && lancamentoFiltro.categoria != "Selecione..."){
             params = `${params}&id_categoria=${lancamentoFiltro.categoria}`
         }
 
