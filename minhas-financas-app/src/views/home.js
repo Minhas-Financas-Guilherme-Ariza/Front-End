@@ -10,12 +10,16 @@ function Home () {
     const authContext = useContext(AuthContext)
 
     useEffect(() => {
+        const formatter = new Intl.NumberFormat('pt-BR', {
+            style: 'currency',
+            currency: 'BRL',
+          });
         const usuarioLogado = authContext.usuarioAutenticado
         usuarioService
          .obterSaldoPorUsuario(usuarioLogado.id)
          .then( response => {
-                setSaldoTotal(response.data.saldoTotal)
-                setSaldoMes(response.data.saldoMes)
+                setSaldoTotal(formatter.format(response.data.saldoTotal))
+                setSaldoMes(formatter.format(response.data.saldoMes))
             }).catch(error => {
                 console.error(error.response)
             })
@@ -26,8 +30,8 @@ function Home () {
         <div className="jumbotron">
             <h1 className="display-3">Bem vindo!</h1>
             <p className="lead">Esse é seu sistema de finanças.</p>
-            <p className="lead">Seu saldo total atual é de R$ {saldoTotal}</p>
-            <p className="lead">Seu saldo para o mês atual é de R$ {saldoMes}</p>
+            <p className="lead">Seu saldo total atual é de {saldoTotal}</p>
+            <p className="lead">Seu saldo para o mês atual é de {saldoMes}</p>
             <hr className="my-4"/>
                 <p>E essa é sua área administrativa, utilize um dos menus ou botões abaixo para navegar pelo sistema.</p>
                 <p className="lead">
