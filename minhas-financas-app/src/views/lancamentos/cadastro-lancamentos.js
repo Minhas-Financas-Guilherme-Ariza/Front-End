@@ -75,6 +75,9 @@ function CadastroLancamentos(props) {
             longitude,
             latitude
         }
+        if (categoria && Object.keys(categoria).length === 0 && categoria.constructor === Object) {
+            delete lancamento.categoria;
+        }
         try {
             service.validar(lancamento)
         }
@@ -106,6 +109,9 @@ function CadastroLancamentos(props) {
             categoria,
             latitude,
             longitude
+        }
+        if(lancamento.categoria == "Selecione..."){
+            lancamento.categoria = null
         }
         serviceGdb.atualizarGdb(lancamento, categorias)
         service.atualizar(lancamento)
