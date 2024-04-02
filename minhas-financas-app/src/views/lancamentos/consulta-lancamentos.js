@@ -101,7 +101,7 @@ function ConsultaLancamentos(props) {
             categoria,
             usuario: usuarioLogado.id
         }
-        return serviceMapa.aplicarFiltroMapa(lancamentoFiltro)
+        return serviceMapa.aplicarFiltroMapa(lancamentoFiltro, categorias)
     }
 
     const editar = (id) => {
@@ -288,7 +288,7 @@ function ConsultaLancamentos(props) {
                 <div className="col-md-6">
                     <div className="bs-component">
                         <FormGroup htmlFor="inputAno" label="Ano: *">
-                            <input type="text"
+                            <input type="number"
                                 className="form-control"
                                 id="inputAno"
                                 value={ano}
