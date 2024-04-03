@@ -13,6 +13,8 @@ import { obterListaMeses, obterListaTipos } from "../../app/services/obterListas
 import Mapa from "../../arcGIS/Mapa"
 
 import GdbService from "../../app/services/GdbService"
+import MapaService from "../../app/services/mapaService"
+
 function CadastroLancamentos(props) {
     const [id, setId] = useState(null)
     const [descricao, setDescricao] = useState('')
@@ -31,6 +33,8 @@ function CadastroLancamentos(props) {
     const service = new LancamentoService()
     const serviceCategoria = new CategoriaService()
     const serviceGdb = new GdbService()
+    const serviceMapa = new MapaService()
+
 
     useEffect(() => {
         const params = props.match.params
@@ -158,6 +162,16 @@ function CadastroLancamentos(props) {
                 break
         }
     }
+
+    const definitionExpressionFiltroMapa = () => {
+        const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
+        const lancamentoFiltro = {
+            ano,
+            usuario: usuarioLogado.id
+        }
+        return serviceMapa.aplicarFiltroMapa(lancamentoFiltro, categorias)
+    }
+
     const tipos = obterListaTipos()
     const meses = obterListaMeses()
     let categoriasLista = []
@@ -208,7 +222,7 @@ function CadastroLancamentos(props) {
                     <FormGroup id="inputValor" label="Valor: *">
                         <input
                             id="inputValor"
-                            type="text"
+                            type="number"
                             className="form-control"
                             name="valor"
                             value={valor}
@@ -288,7 +302,7 @@ function CadastroLancamentos(props) {
                         visible={showMapDialog}
                         style={{ width: '50vw', height: '50vh' }}
                         onHide={() => setShowMapDialog(false)}>
-                        <Mapa enviarValor={receberLatitudeLongitude} cadastrando={true} />
+                        <Mapa enviarValor={receberLatitudeLongitude} cadastrando={true} defExpressionMapaFiltro={definitionExpressionFiltroMapa()}/>
                     </Dialog>
                 </div>
                 <hr />

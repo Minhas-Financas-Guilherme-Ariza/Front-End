@@ -23,6 +23,9 @@ export default class LancamentoService extends ApiService{
         if(lancamento.ano.length > 4){
             erros.push('Informe um Ano com no máximo 4 dígitos.')
         }
+        if(lancamento.ano.length < 4){
+            erros.push('Informe um Ano com no mínimo 4 dígitos.')
+        }
         if(!lancamento.mes){
             erros.push('Informe o Mês.')
         }

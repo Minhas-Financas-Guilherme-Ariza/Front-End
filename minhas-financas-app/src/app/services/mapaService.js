@@ -11,12 +11,11 @@ export default class MapaService{
             query = `${query} AND TIPO='${lancamentoFiltro.tipo}'`
         }
         if(lancamentoFiltro.descricao){
-            query = `${query} AND descricao='${lancamentoFiltro.descricao}'`
+            query = `${query} AND DESCRICAO LIKE'${lancamentoFiltro.descricao}%'`
         }
         if(lancamentoFiltro.categoria && lancamentoFiltro.categoria != "Selecione..."){
             query = `${query} AND descricao_categoria='${categorias[lancamentoFiltro.categoria - 1].descricao}'`
         }
-        
         return query
     }
 }
