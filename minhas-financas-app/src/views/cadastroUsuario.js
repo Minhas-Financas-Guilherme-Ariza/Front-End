@@ -4,6 +4,7 @@ import FormGroup from '../components/form-group'
 import { withRouter } from 'react-router-dom'
 import UsuarioService from '../app/services/usuarioService'
 import { mensagemErro, mensagemSucesso } from '../components/toastr'
+import LocalStorageService from "../app/services/localstorageService"
 
 function CadastroUsuario (props) {
     const [nome, setNome] = useState("")
@@ -11,6 +12,8 @@ function CadastroUsuario (props) {
     const [senha, setSenha] = useState("")
     const [senhaRepeticao, setSenhaRepeticao] = useState("")
     const service = new UsuarioService()
+
+    const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
 
     const cadastrar = () => {
         const usuario = {
@@ -30,11 +33,13 @@ function CadastroUsuario (props) {
             mensagemErro(error.response.data)
         })
     }
-
     const cancelar = () => {
-        props.history.push("/login")
+        if(usuarioLogado){
+            props.history.push("/home")
+        }else{
+            props.history.push("/login")
+        }
     }
-
     return (
         <div className='container'>
             <Card title="Cadastro de Usuário">

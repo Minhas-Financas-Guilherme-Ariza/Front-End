@@ -17,9 +17,14 @@ export default class LancamentoService extends ApiService{
 
     validar(lancamento){
         const erros = []
-
-        if(!lancamento.ano){
+        if(!lancamento.ano ){
             erros.push('Informe o Ano.')
+        }
+        if(lancamento.ano.length > 4){
+            erros.push('Informe um Ano com no máximo 4 dígitos.')
+        }
+        if(lancamento.ano.length < 4){
+            erros.push('Informe um Ano com no mínimo 4 dígitos.')
         }
         if(!lancamento.mes){
             erros.push('Informe o Mês.')
@@ -60,14 +65,13 @@ export default class LancamentoService extends ApiService{
         if(lancamentoFiltro.status){
             params = `${params}&status=${lancamentoFiltro.status}`
         }
-
         if(lancamentoFiltro.usuario){
             params = `${params}&usuario=${lancamentoFiltro.usuario}`
         }
         if(lancamentoFiltro.descricao){
             params = `${params}&descricao=${lancamentoFiltro.descricao}`
         }
-        if(lancamentoFiltro.categoria){
+        if(lancamentoFiltro.categoria && lancamentoFiltro.categoria != "Selecione..."){
             params = `${params}&id_categoria=${lancamentoFiltro.categoria}`
         }
 

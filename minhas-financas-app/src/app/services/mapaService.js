@@ -1,6 +1,8 @@
 export default class MapaService{
-    aplicarFiltroMapa(lancamentoFiltro){
-        let query = `ano=${lancamentoFiltro.ano}`
+    aplicarFiltroMapa(lancamentoFiltro, categorias){
+        const ano = new Date().getFullYear() 
+
+        let query = `ano=${lancamentoFiltro.ano || ano}`
         query = `${query} AND id_usuario='${lancamentoFiltro.usuario}'`
         if(lancamentoFiltro.mes){
             query = `${query} AND mes='${lancamentoFiltro.mes}'`
@@ -9,14 +11,10 @@ export default class MapaService{
             query = `${query} AND TIPO='${lancamentoFiltro.tipo}'`
         }
         if(lancamentoFiltro.descricao){
-            query = `${query} AND descricao='${lancamentoFiltro.descricao}'`
+            query = `${query} AND DESCRICAO LIKE'${lancamentoFiltro.descricao}%'`
         }
-        if(lancamentoFiltro.categoria){
-            query = `${query} AND id_categoria='${lancamentoFiltro.categoria}'`
-        }
-        if(query === ""){
-            const ano = new Date().getFullYear() 
-            query = `ano = ${ano}`
+        if(lancamentoFiltro.categoria && lancamentoFiltro.categoria != "Selecione..."){
+            query = `${query} AND descricao_categoria='${categorias[lancamentoFiltro.categoria - 1].descricao}'`
         }
         return query
     }

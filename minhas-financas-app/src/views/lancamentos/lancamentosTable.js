@@ -1,6 +1,7 @@
 import React from "react"
 import currencyFormatter from 'currency-formatter'
 import { obterListaMeses } from "../../app/services/obterListasDefault"
+import { withRouter } from "react-router-dom"
 
 const LancamentoTable = (props) => {
     const meses = obterListaMeses()
@@ -73,4 +74,4 @@ const LancamentoTable = (props) => {
         </table>
     )
 }
-export default LancamentoTable
+export default withRouter(LancamentoTable)

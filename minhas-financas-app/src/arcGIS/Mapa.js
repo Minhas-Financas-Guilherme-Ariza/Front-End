@@ -27,11 +27,10 @@ export default function Mapa({ cadastrando, enviarValor, defExpressionMapaFiltro
                 view: view
             })
             view.ui.add(scalebar, "bottom-left")
-            const legend = new Search({
+            const search = new Search({
                 view: view
             })
-            view.ui.add(legend, "top-right")
-
+            view.ui.add(search, "top-right")
             if (cadastrando == true) {
                 view.on("click", (e) => {
                     view.graphics.removeAll()
@@ -61,10 +60,11 @@ export default function Mapa({ cadastrando, enviarValor, defExpressionMapaFiltro
             const enviarLatitudeLongitude = (latitude, longitude) => {
                 enviarValor(latitude, longitude)
             }
+            // Atribui a expressão de definição à primeira camada do webmap
             view.when(() => {
                 if (defExpressionMapaFiltro) {
-                    const layer = webmap.layers.items[0]
-                    layer.definitionExpression = defExpressionMapaFiltro
+                    const layerLancamentosFiltrados  = webmap.layers.items[0] // Atribui à primeira camada
+                    layerLancamentosFiltrados.definitionExpression = defExpressionMapaFiltro
                 }
             }).then(() => { })
             messages.mensagemSucesso('Mapa carregado com sucesso!')
