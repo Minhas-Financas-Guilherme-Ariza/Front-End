@@ -300,7 +300,7 @@ function CadastroLancamentos(props) {
                     <Dialog
                         header="Clique em algum lugar no mapa"
                         visible={showMapDialog}
-                        style={{ width: '50vw', height: '50vh' }}
+                        style={{ width: '80vw', height: '80vh' }}
                         onHide={() => setShowMapDialog(false)}>
                         <Mapa enviarValor={receberLatitudeLongitude} cadastrando={true} defExpressionMapaFiltro={definitionExpressionFiltroMapa()}/>
                     </Dialog>

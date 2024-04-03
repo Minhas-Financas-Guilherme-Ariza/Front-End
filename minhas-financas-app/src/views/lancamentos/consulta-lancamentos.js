@@ -402,7 +402,7 @@ function ConsultaLancamentos(props) {
                     <Dialog
                         header="Lançamentos realizados"
                         visible={showMapDialog}
-                        style={{ width: '50vw', height: '50vh' }}
+                        style={{ width: '80vw', height: '80vh' }}
                         onHide={() => setShowMapDialog(false)}
                         >
                         <Mapa cadastrando={false} defExpressionMapaFiltro={definitionExpressionFiltroMapa()}/>
