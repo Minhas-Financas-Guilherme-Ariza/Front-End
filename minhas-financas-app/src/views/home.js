@@ -37,14 +37,14 @@ function Home () {
                 <p className="lead">
                     <a 
                     className="btn btn-secondary btn-lg" 
-                    href="/cadastro-usuarios" 
+                    href="/guilherme/cadastro-usuarios" 
                     role="button">
                     <img src="/icons/Usuarios.svg" alt="Ícone usuário"/>
                     Cadastrar Usuário
                     </a>
                     <a 
                     className="btn btn-info btn-lg" 
-                    href="/cadastro-lancamentos" 
+                    href="/guilherme/cadastro-lancamentos" 
                     role="button">
                     <img src="/icons/Cartao.svg" alt="Ícone cartão"/>
                     Cadastrar Lançamento

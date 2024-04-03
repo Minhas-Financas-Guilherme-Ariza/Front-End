@@ -28,16 +28,16 @@ function CadastroUsuario (props) {
         }
         service.salvar(usuario).then(() => {
             mensagemSucesso('Usuário cadastrado com sucesso! Faça o login para acessar o sistema.')
-            props.history.push("/login")
+            props.history.push("/guilherme/login")
         }).catch(error => {
             mensagemErro(error.response.data)
         })
     }
     const cancelar = () => {
         if(usuarioLogado){
-            props.history.push("/home")
+            props.history.push("/guilherme/home")
         }else{
-            props.history.push("/login")
+            props.history.push("/guilherme/login")
         }
     }
     return (

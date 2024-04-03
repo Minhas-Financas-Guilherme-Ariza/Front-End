@@ -20,7 +20,7 @@ function RotaAutenticada( { component: Component, isUsuarioAutenticado,...props 
                         )
                     }else{
                         return(
-                            <Redirect to={ { pathname: '/login', state: { from: componentProps.location } } } />
+                            <Redirect to={ { pathname: '/guilherme/login', state: { from: componentProps.location } } } />
                         )
                     }
                 }} />
@@ -31,15 +31,18 @@ function RotaAutenticada( { component: Component, isUsuarioAutenticado,...props 
 
 function Rotas(props){
     return(
-        <BrowserRouter basename="/guilherme">
+        <BrowserRouter>
             <Switch> 
-                <Route exact path="/login" component={Login}/>
-                <Route exact path="/cadastro-usuarios" component={CadastroUsuario}/>
-                <Route exact path="/" component={LandingPage}/>
+                <Route exact path="/">
+                    <Redirect to="/guilherme" />
+                </Route>
+                <Route exact path="/guilherme" component={LandingPage}/>
+                <Route exact path="/guilherme/login" component={Login}/>
+                <Route exact path="/guilherme/cadastro-usuarios" component={CadastroUsuario}/>
 
-                <RotaAutenticada isUsuarioAutenticado={props.isUsuarioAutenticado} path="/home" component={Home}/>
-                <RotaAutenticada isUsuarioAutenticado={props.isUsuarioAutenticado} path="/consulta-lancamentos" component={ConsultaLancamentos}/>
-                <RotaAutenticada isUsuarioAutenticado={props.isUsuarioAutenticado} path="/cadastro-lancamentos/:id?" component={CadastroLancamentos}/>
+                <RotaAutenticada isUsuarioAutenticado={props.isUsuarioAutenticado} path="/guilherme/home" component={Home}/>
+                <RotaAutenticada isUsuarioAutenticado={props.isUsuarioAutenticado} path="/guilherme/consulta-lancamentos" component={ConsultaLancamentos}/>
+                <RotaAutenticada isUsuarioAutenticado={props.isUsuarioAutenticado} path="/guilherme/cadastro-lancamentos/:id?" component={CadastroLancamentos}/>
 
             </Switch>
         </BrowserRouter>

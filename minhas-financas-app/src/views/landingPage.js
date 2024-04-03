@@ -2,7 +2,7 @@ import React from "react"
 
 export default function LandingPage(props){
     const goToHomePage = () =>{
-        props.history.push("/home")
+        props.history.push("/guilherme/home")
     }
 
     return(

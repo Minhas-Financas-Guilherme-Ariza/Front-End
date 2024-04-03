@@ -19,7 +19,7 @@ function Login(props) {
         }).then(response => {
             authContext.iniciarSessao(response.data)
             setErroStyleInput({border: ''}) 
-            props.history.push('/home')
+            props.history.push('/guilherme/home')
         }).catch(erro => {
             setErroStyleInput({border: '1px solid red'})
             mensagemErro(erro.response.data)
@@ -27,7 +27,7 @@ function Login(props) {
     }
 
     const prepareCadastrar = () => {
-        props.history.push("/cadastro-usuarios")
+        props.history.push("/guilherme/cadastro-usuarios")
     }
 
     return (

@@ -97,7 +97,7 @@ function CadastroLancamentos(props) {
         service.salvar(lancamento)
             .then(response => {
                 serviceGdb.submitGdb(lancamento, response.data.id, categorias)
-                props.history.push('/consulta-lancamentos')
+                props.history.push('/guilherme/consulta-lancamentos')
                 messages.mensagemSucesso('Lançamento cadastrado com sucesso!')
             }).catch(error => {
                 messages.mensagemErro(error.response.data)
@@ -124,7 +124,7 @@ function CadastroLancamentos(props) {
         serviceGdb.atualizarGdb(lancamento, categorias)
         service.atualizar(lancamento)
             .then(() => {
-                props.history.push('/consulta-lancamentos')
+                props.history.push('/guilherme/consulta-lancamentos')
                 messages.mensagemSucesso('Lançamento atualizado com sucesso!')
             }).catch(error => {
                 messages.mensagemErro(error.response.data)
@@ -307,7 +307,7 @@ function CadastroLancamentos(props) {
                 </div>
                 <hr />
                 <div className="container-fluid">
-                    <button onClick={e => props.history.push('/consulta-lancamentos')} className="btn btn-secondary"> <i className="pi pi-trash"></i> Cancelar</button>
+                    <button onClick={e => props.history.push('/guilherme/consulta-lancamentos')} className="btn btn-secondary"> <i className="pi pi-trash"></i> Cancelar</button>
                     {atualizando ? (
                         <button onClick={atualizar} className="btn btn-info "> <img src="/icons/Update.svg" alt="Atualizar" /> Atualizar</button>
                     ) : (
