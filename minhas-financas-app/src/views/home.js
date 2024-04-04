@@ -2,6 +2,8 @@ import React, {useState, useContext, useEffect} from "react"
 import UsuarioService from "../app/services/usuarioService"
 import {withRouter} from 'react-router-dom'
 import { AuthContext } from "../main/provedorAutenticacao"
+import Cartao from "../icons/Cartao.svg"
+import Usuarios from "../icons/Usuarios.svg"
 
 function Home () {
     const [ saldoTotal, setSaldoTotal] = useState(0)
@@ -39,14 +41,14 @@ function Home () {
                     className="btn btn-secondary btn-lg" 
                     href="/guilherme/cadastro-usuarios" 
                     role="button">
-                    <img src="/icons/Usuarios.svg" alt="Ícone usuário"/>
+                    <img src={Usuarios} alt="Ícone usuário"/>
                     Cadastrar Usuário
                     </a>
                     <a 
                     className="btn btn-info btn-lg" 
                     href="/guilherme/cadastro-lancamentos" 
                     role="button">
-                    <img src="/icons/Cartao.svg" alt="Ícone cartão"/>
+                    <img src={Cartao} alt="Ícone cartão"/>
                     Cadastrar Lançamento
                     </a>
                 </p>

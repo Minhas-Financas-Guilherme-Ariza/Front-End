@@ -22,6 +22,11 @@ import { obterListaMeses, obterListaTipos } from "../../app/services/obterListas
 
 import Mapa from "../../arcGIS/Mapa"
 
+import Download from "../../icons/Download.svg"
+import MapaIcone from "../../icons/Map.svg"
+import PlusCircle from "../../icons/Plus circle.svg"
+import TickOk from "../../icons/tickOk.svg"
+import XAzul from '../../icons/XAzul.svg'
 
 function ConsultaLancamentos(props) {
     const [ano, setAno] = useState('')
@@ -335,7 +340,7 @@ function ConsultaLancamentos(props) {
                     <h2 className="m-0">Outras opções</h2>
                     <hr className="w-100 m-0" />
                     <button onClick={abrirCadastrarCategoria} className="btn border border-secondary d-flex align-items-center justify-content-center mx-auto">
-                        <img src='/icons/Plus circle.svg' alt="Ícone Plus Circle" className="mr-2" />
+                        <img src={PlusCircle} alt="Ícone Plus Circle" className="mr-2" />
                         <div>Cadastrar nova categoria</div>
                     </button>
                     <hr className="w-100 m-0" />
@@ -349,17 +354,17 @@ function ConsultaLancamentos(props) {
                             placeholder="Digite a descrição" />
                         <div className="mt-4 d-flex flex-row-reverse">
                             <button className="btn btn-info d-inline-flex align-items-center">
-                                <img className="mx-1" src='/icons/tickOk.svg' alt="Ok"></img>
+                                <img className="mx-1" src={TickOk} alt="Ok"></img>
                                 <div onClick={cadastraCategoria} className="mx-1 text-light">Confirmar</div>
                             </button>
                             <button onClick={() => (setShowCadastrarCategoriaDialog(false), setCategoriaCadastroDescricao(''))} className="btn d-inline-flex align-items-center">
-                                <img className="mr-1" src='/icons/XAzul.svg' alt="Ícone fechar"></img>
+                                <img className="mr-1" src={XAzul} alt="Ícone fechar"></img>
                                 <div className="text-info">Cancelar</div>
                             </button>
                         </div>
                     </Dialog>
                     <button onClick={abrirUpload} className="btn border border-secondary d-flex align-items-center justify-content-center mx-auto m-0">
-                        <img src="/icons/Download.svg" alt="Ícone Download" className="mr-2" />
+                        <img src={Download} alt="Ícone Download" className="mr-2" />
                         <div>Realizar upload de arquivo</div>
                     </button>
                     <hr style={{ width: '100%', margin: '0' }} />
@@ -396,7 +401,7 @@ function ConsultaLancamentos(props) {
                     </Dialog>
                     
                     <button onClick={() => setShowMapDialog(true) } className="btn border border-secondary d-flex align-items-center justify-content-center mx-auto m-0">
-                        <img src="/icons/Map.svg" alt="Mapa" className="mr-2"/>
+                        <img src={MapaIcone} alt="Mapa" className="mr-2"/>
                         Visualizar lançamentos no mapa
                     </button>
                     <Dialog

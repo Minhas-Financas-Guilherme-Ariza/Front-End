@@ -1,4 +1,5 @@
 import React from 'react'
+import XVermelho from '../icons/XVermelho.svg'
 
 function arquivoSelecionado(props) {
 
@@ -12,7 +13,7 @@ function arquivoSelecionado(props) {
             <div className="card-body my-3 p-0 d-flex flex-row">
                 <div className="mx-5">{props.nomeArquivo}</div>
                 <div className="mx-5">{props.tamanhoArquivo}</div>
-                <img role="button" src='/icons/XVermelho.svg' alt="Ícone fechar" onClick={props.resetArquivoSelecionadoUpload} />
+                <img role="button" src={XVermelho} alt="Ícone fechar" onClick={props.resetArquivoSelecionadoUpload} />
             </div>
         </>
     )

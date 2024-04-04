@@ -1,4 +1,5 @@
 import React from "react"
+import Acessar from "../icons/Acessar.svg"
 
 export default function LandingPage(props){
     const goToHomePage = () =>{
@@ -13,7 +14,7 @@ export default function LandingPage(props){
             Esse é o seu sistema para controle de finanças pessoais, clique no botão para acessar o sistema:<br/><br/>
                 <div className="offset-md-4 col-md-4">
                     <button  className="btn btn-info" onClick={goToHomePage}>
-                        <img src="/icons/Acessar.svg" />
+                        <img src={Acessar} />
                         Acessar
                     </button>
 

@@ -15,6 +15,10 @@ import Mapa from "../../arcGIS/Mapa"
 import GdbService from "../../app/services/GdbService"
 import MapaService from "../../app/services/mapaService"
 
+import Plus from "../../icons/plus.svg"
+import MapaIcone from "../../icons/Map.svg"
+import Update from "../../icons/Update.svg"
+
 function CadastroLancamentos(props) {
     const [id, setId] = useState(null)
     const [descricao, setDescricao] = useState('')
@@ -293,7 +297,7 @@ function CadastroLancamentos(props) {
                 <div className="col-md-4">
                     <FormGroup >
                         <button onClick={() => setShowMapDialog(true)} className="form-control btn btn-outline-secondary">
-                            <img src="/icons/Map.svg" alt="Mapa" className="mr-2" />
+                            <img src={MapaIcone} alt="Mapa" className="mr-2" />
                             Abrir o mapa
                         </button>
                     </FormGroup>
@@ -309,9 +313,9 @@ function CadastroLancamentos(props) {
                 <div className="container-fluid">
                     <button onClick={e => props.history.push('/guilherme/consulta-lancamentos')} className="btn btn-secondary"> <i className="pi pi-trash"></i> Cancelar</button>
                     {atualizando ? (
-                        <button onClick={atualizar} className="btn btn-info "> <img src="/icons/Update.svg" alt="Atualizar" /> Atualizar</button>
+                        <button onClick={atualizar} className="btn btn-info "> <img src={Update} alt="Atualizar" /> Atualizar</button>
                     ) : (
-                        <button onClick={submit} className="btn btn-info"> <img src="/icons/plus.svg" alt="X branco" />  Salvar</button>
+                        <button onClick={submit} className="btn btn-info"> <img src={Plus} alt="X branco" />  Salvar</button>
                     )}
                 </div>
             </div>
