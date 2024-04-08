@@ -3,6 +3,13 @@ import currencyFormatter from 'currency-formatter'
 import { obterListaMeses } from "../../app/services/obterListasDefault"
 import { withRouter } from "react-router-dom"
 
+import TickOk from "../../icons/tickOk.svg"
+import XBranco from "../../icons/XBranco.svg"
+import Lapis from "../../icons/Pencil.svg"
+import Lixo from "../../icons/Trash.svg"
+
+
+
 const LancamentoTable = (props) => {
     const meses = obterListaMeses()
 
@@ -28,26 +35,28 @@ const LancamentoTable = (props) => {
                             onClick={e => props.alterarStatus(lancamento, 'EFETIVADO')}
                             className="btn btn-success"
                             type="button">
-                            <i className="pi pi-check"></i>
+                            <img src={TickOk} alt="Ícone de lápis"/>
+
                         </button>
                         <button title="Cancelar"
                             disabled={lancamento.status !== 'PENDENTE'}
                             onClick={e => props.alterarStatus(lancamento, 'CANCELADO')}
                             className="btn btn-warning"
                             type="button">
-                            <i className="pi pi-times"></i>
+                            <img src={XBranco} alt="X branco"/>
+                            
                         </button>
                         <button title="Editar"
                             type="button"
                             className="btn btn-primary"
                             onClick={e => props.editAction(lancamento.id)}>
-                            <i className="pi pi-pencil"></i>
+                            <img src={Lapis} alt="Ícone de lápis"/>
                         </button>
                         <button title="Excluir"
                             type="button"
                             className="btn btn-danger"
                             onClick={e => props.deleteAction(lancamento)}>
-                            <i className="pi pi-trash"></i>
+                            <img src={Lixo} alt="Ícone de lixo"/>
                         </button>
                     </td>
                 </tr>

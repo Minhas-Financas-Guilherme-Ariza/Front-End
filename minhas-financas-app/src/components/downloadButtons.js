@@ -7,16 +7,16 @@ function downloadButtons(props) {
 
     return (
         <>
-            <button disabled={props.isDisabled} onClick={props.buscar} type="button" className="btn btn-success mx-1">
-                <img src={Lupa} alt="Lupa" />
+            <button disabled={props.isDisabled} onClick={props.buscar} type="button" className="btn btn-success" >
+                <img src={Lupa} alt="Lupa" className='mr-1'/>
                 Buscar
             </button>
-            <button disabled={props.isDisabled} onClick={props.preparaFormularioCadastro} type="button" className="btn btn-danger mx-1">
+            <button disabled={props.isDisabled} onClick={props.preparaFormularioCadastro} type="button" className="btn btn-danger " >
                 <img src={Plus} alt="Sinal de soma" />
                 Cadastrar
             </button>
-            <button disabled={props.isDisabled} onClick={props.download} type="button" className="btn btn-info mx-1">
-                <img src={DownloadBranco} alt="Ícone download" />
+            <button disabled={props.isDisabled} onClick={props.download} type="button" className="btn btn-info " >
+                <img src={DownloadBranco} alt="Ícone download" className='mr-2' />
                 Exportar Dados
             </button>
         </>

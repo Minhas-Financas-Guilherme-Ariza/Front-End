@@ -110,7 +110,7 @@ function ConsultaLancamentos(props) {
     }
 
     const editar = (id) => {
-        props.history.push(`/guilherme/cadastro-lancamentos/${id}`)
+        props.history.push(`/cadastro-lancamentos/${id}`)
     }
 
     const abrirConfirmacao = (lancamento) => {
@@ -152,7 +152,7 @@ function ConsultaLancamentos(props) {
     }
 
     const preparaFormularioCadastro = () => {
-        props.history.push('/guilherme/cadastro-lancamentos')
+        props.history.push('/cadastro-lancamentos')
     }
 
     const alterarStatus = (lancamento, status) => {

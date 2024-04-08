@@ -6,6 +6,9 @@ import UsuarioService from '../app/services/usuarioService'
 import { mensagemErro, mensagemSucesso } from '../components/toastr'
 import LocalStorageService from "../app/services/localstorageService"
 
+import Plus from "../icons/plus.svg"
+import Lixo from "../icons/Trash.svg"
+
 function CadastroUsuario (props) {
     const [nome, setNome] = useState("")
     const [email, setEmail] = useState("")
@@ -28,16 +31,16 @@ function CadastroUsuario (props) {
         }
         service.salvar(usuario).then(() => {
             mensagemSucesso('Usuário cadastrado com sucesso! Faça o login para acessar o sistema.')
-            props.history.push("/guilherme/login")
+            props.history.push("/login")
         }).catch(error => {
             mensagemErro(error.response.data)
         })
     }
     const cancelar = () => {
         if(usuarioLogado){
-            props.history.push("/guilherme/home")
+            props.history.push("/home")
         }else{
-            props.history.push("/guilherme/login")
+            props.history.push("/login")
         }
     }
     return (
@@ -80,13 +83,13 @@ function CadastroUsuario (props) {
                                 <div className='p-2 '>
                                     <button onClick={cancelar} type="button" className='btn btn-secondary'>
                                         <div className='d-flex  justify-content-center align-items-center'>
-                                            <i className="pi pi-trash"></i>
+                                            <img src={Lixo} alt="Ícone de lixo" className='mr-1'/>
                                             Cancelar
                                         </div>
                                     </button>
                                     <button onClick={cadastrar} type="button" className='btn btn-info '>
                                         <div className='d-flex align-items-center justify-content-center'>
-                                            <i className="pi pi-plus" style={{fontSize: '1.2rem'}}></i>
+                                            <img src={Plus} alt="Sinal de soma" className='mr-1'/>
                                             Salvar
                                         </div>
                                     </button>

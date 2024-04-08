@@ -3,7 +3,7 @@ import Acessar from "../icons/Acessar.svg"
 
 export default function LandingPage(props){
     const goToHomePage = () =>{
-        props.history.push("/guilherme/home")
+        props.history.push("/home")
     }
 
     return(

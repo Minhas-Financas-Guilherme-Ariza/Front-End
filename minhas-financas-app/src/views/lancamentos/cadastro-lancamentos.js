@@ -18,6 +18,8 @@ import MapaService from "../../app/services/mapaService"
 import Plus from "../../icons/plus.svg"
 import MapaIcone from "../../icons/Map.svg"
 import Update from "../../icons/Update.svg"
+import XBranco from "../../icons/XBranco.svg"
+import Lixo from "../../icons/Trash.svg"
 
 function CadastroLancamentos(props) {
     const [id, setId] = useState(null)
@@ -73,7 +75,7 @@ function CadastroLancamentos(props) {
     const submit = () => {
         const usuarioLogado = LocalStorageService.obterItem('_usuario_logado')
         let valorCorrigido = 0
-        if(String(valor).includes(',')){
+        if (String(valor).includes(',')) {
             valorCorrigido = valor.replace(',', '.')
         }
         const lancamento = {
@@ -101,7 +103,7 @@ function CadastroLancamentos(props) {
         service.salvar(lancamento)
             .then(response => {
                 serviceGdb.submitGdb(lancamento, response.data.id, categorias)
-                props.history.push('/guilherme/consulta-lancamentos')
+                props.history.push('/consulta-lancamentos')
                 messages.mensagemSucesso('Lançamento cadastrado com sucesso!')
             }).catch(error => {
                 messages.mensagemErro(error.response.data)
@@ -122,13 +124,13 @@ function CadastroLancamentos(props) {
             latitude,
             longitude
         }
-        if(lancamento.categoria == "Selecione..."){
+        if (lancamento.categoria == "Selecione...") {
             lancamento.categoria = null
         }
         serviceGdb.atualizarGdb(lancamento, categorias)
         service.atualizar(lancamento)
             .then(() => {
-                props.history.push('/guilherme/consulta-lancamentos')
+                props.history.push('/consulta-lancamentos')
                 messages.mensagemSucesso('Lançamento atualizado com sucesso!')
             }).catch(error => {
                 messages.mensagemErro(error.response.data)
@@ -304,18 +306,24 @@ function CadastroLancamentos(props) {
                     <Dialog
                         header="Clique em algum lugar no mapa"
                         visible={showMapDialog}
-                        style={{ width: '80vw', height: '80vh' , minWidth: '50vw', minHeight: '50vh'}}
+                        style={{ width: '80vw', height: '80vh', minWidth: '50vw', minHeight: '50vh' }}
                         onHide={() => setShowMapDialog(false)}>
-                        <Mapa enviarValor={receberLatitudeLongitude} cadastrando={true} defExpressionMapaFiltro={definitionExpressionFiltroMapa()}/>
+                        <Mapa enviarValor={receberLatitudeLongitude} cadastrando={true} defExpressionMapaFiltro={definitionExpressionFiltroMapa()} />
                     </Dialog>
                 </div>
                 <hr />
                 <div className="container-fluid">
-                    <button onClick={e => props.history.push('/guilherme/consulta-lancamentos')} className="btn btn-secondary"> <i className="pi pi-trash"></i> Cancelar</button>
                     {atualizando ? (
-                        <button onClick={atualizar} className="btn btn-info "> <img src={Update} alt="Atualizar" /> Atualizar</button>
+                        <>
+                            <button onClick={e => props.history.push('/consulta-lancamentos')} className="btn btn-secondary"> <img src={XBranco} alt="X branco" className='mr-1' /> Cancelar</button>
+                            <button onClick={atualizar} className="btn btn-info "> <img src={Update} alt="Atualizar" /> Atualizar</button>
+                        </>
+
                     ) : (
-                        <button onClick={submit} className="btn btn-info"> <img src={Plus} alt="X branco" />  Salvar</button>
+                        <>
+                            <button onClick={e => props.history.push('/consulta-lancamentos')} className="btn btn-secondary"> <img src={Lixo} alt="X branco" className='mr-1' /> Cancelar</button>
+                            <button onClick={submit} className="btn btn-info"> <img src={Plus} alt="Sinal de soma" />  Salvar</button>
+                        </>
                     )}
                 </div>
             </div>
