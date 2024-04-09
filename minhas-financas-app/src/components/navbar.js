@@ -1,7 +1,6 @@
 import React from "react"
 import NavBarItem from "./navbarItem"
 import { AuthConsumer } from "../main/provedorAutenticacao"
-
 function NavBar(props) {
     return (
         <div className="navbar navbar-expand-lg fixed-top navbar-dark bg-primary">
@@ -25,7 +24,6 @@ function NavBar(props) {
         </div>
     )
 }
-
 export default () => (
     <AuthConsumer>
         {(context) => (
