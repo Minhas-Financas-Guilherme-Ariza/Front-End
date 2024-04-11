@@ -33,7 +33,6 @@ function Rotas(props){
     return(
         <BrowserRouter basename="/guilherme">
             <Switch> 
-               
                 <Route exact path="/" component={LandingPage}/>
                 <Route  path="/login" component={Login}/>
                 <Route  path="/cadastro-usuarios" component={CadastroUsuario}/>
@@ -41,7 +40,6 @@ function Rotas(props){
                 <RotaAutenticada isUsuarioAutenticado={props.isUsuarioAutenticado}  path="/home" component={Home}/>
                 <RotaAutenticada isUsuarioAutenticado={props.isUsuarioAutenticado}  path="/consulta-lancamentos" component={ConsultaLancamentos}/>
                 <RotaAutenticada isUsuarioAutenticado={props.isUsuarioAutenticado}  path="/cadastro-lancamentos/:id?" component={CadastroLancamentos}/>
-
             </Switch>
         </BrowserRouter>
     )

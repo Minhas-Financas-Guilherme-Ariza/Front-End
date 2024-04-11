@@ -40,8 +40,6 @@ function CadastroLancamentos(props) {
     const serviceCategoria = new CategoriaService()
     const serviceGdb = new GdbService()
     const serviceMapa = new MapaService()
-
-
     useEffect(() => {
         const params = props.match.params
         if (params.id) {
@@ -318,7 +316,6 @@ function CadastroLancamentos(props) {
                             <button onClick={e => props.history.push('/consulta-lancamentos')} className="btn btn-secondary"> <img src={XBranco} alt="X branco" className='mr-1' /> Cancelar</button>
                             <button onClick={atualizar} className="btn btn-info "> <img src={Update} alt="Atualizar" /> Atualizar</button>
                         </>
-
                     ) : (
                         <>
                             <button onClick={e => props.history.push('/consulta-lancamentos')} className="btn btn-secondary"> <img src={Lixo} alt="X branco" className='mr-1' /> Cancelar</button>
