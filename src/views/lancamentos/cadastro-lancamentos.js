@@ -213,7 +213,7 @@ function CadastroLancamentos(props) {
                     </FormGroup>
                 </div>
                 <div className="col-md-4">
-                    <FormGroup id="inputMes" label="Mes: *">
+                    <FormGroup id="inputMes" label="Mês: *">
                         <SelectMenu id="inputMes"
                             lista={meses}
                             name="mes"
@@ -276,7 +276,7 @@ function CadastroLancamentos(props) {
                             className="form-control"
                             disabled
                             name="latitude"
-                            value={longitude || ''}
+                            value={latitude || ''}
                             onChange={handleChange}
                         />
                     </FormGroup>
@@ -310,18 +310,23 @@ function CadastroLancamentos(props) {
                     </Dialog>
                 </div>
                 <hr />
-                <div className="container-fluid">
-                    {atualizando ? (
-                        <>
-                            <button onClick={e => props.history.push('/consulta-lancamentos')} className="btn btn-secondary"> <img src={XBranco} alt="X branco" className='mr-1' /> Cancelar</button>
-                            <button onClick={atualizar} className="btn btn-info "> <img src={Update} alt="Atualizar" /> Atualizar</button>
-                        </>
-                    ) : (
-                        <>
-                            <button onClick={e => props.history.push('/consulta-lancamentos')} className="btn btn-secondary"> <img src={Lixo} alt="X branco" className='mr-1' /> Cancelar</button>
-                            <button onClick={submit} className="btn btn-info"> <img src={Plus} alt="Sinal de soma" />  Salvar</button>
-                        </>
-                    )}
+                <div className="container-fluid d-flex justify-content-between align-items-center">
+                    <div >
+                        {atualizando ? (
+                            <>
+                                <button onClick={e => props.history.push('/consulta-lancamentos')} className="btn btn-secondary"> <img src={XBranco} alt="X branco" className='mr-1' /> Cancelar</button>
+                                <button onClick={atualizar} className="btn btn-info "> <img src={Update} alt="Atualizar" /> Atualizar</button>
+                            </>
+                        ) : (
+                            <>
+                                <button onClick={e => props.history.push('/consulta-lancamentos')} className="btn btn-secondary"> <img src={Lixo} alt="X branco" className='mr-1' /> Cancelar</button>
+                                <button onClick={submit} className="btn btn-info"> <img src={Plus} alt="Sinal de soma" />  Salvar</button>
+                            </>
+                        )}
+                    </div>
+                    <div>
+                        <small className="text-secondary">*Preenchimento obrigatório</small>
+                    </div>
                 </div>
             </div>
         </Card>
